@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets, keys and local configuration
+.env
+*.env
+.keys/
+
+# Local database dumps and backups
+.local_backups/
+*.bak
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Dynamic generated assets
+land_registry_flask/static/qr/
+
+# IDE, OS, build artifacts
+.vscode/
+.idea/
+.dist/
+.DS_Store
+Thumbs.db

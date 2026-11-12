@@ -1,0 +1,7 @@
+.env
+.keys/
+.local_backups/
+static/qr/
+__pycache__/
+*.py[cod]
+.venv/

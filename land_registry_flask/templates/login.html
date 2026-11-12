@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Sign in · LandChain Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}" />
+</head>
+<body>
+  <main class="login-layout">
+    <section class="login-story">
+      <a class="login-brand" href="/login" aria-label="LandChain home"><span class="brand-mark"><i></i><i></i><i></i></span><span><strong>LandChain</strong><small>Digital Land Registry</small></span></a>
+      <div class="story-copy"><span class="eyebrow">MAHARASHTRA LAND RECORDS</span><h1>Every change deserves a clear trail.</h1><p>Sign in with your assigned registry account to manage records, submit transfer requests, or review another registrar’s request.</p></div>
+      <div class="login-security"><span class="security-dot"></span><span>Registry workspace · Role-based access</span></div>
+    </section>
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="eyebrow">ACCOUNT ACCESS</div>
+      <h2 id="loginTitle">Welcome back</h2>
+      <p class="login-intro">Use the email and password provisioned for your registry user.</p>
+      <form id="loginForm" novalidate>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username" required placeholder="name@example.com" />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" />
+        <button id="loginButton" type="submit">Sign in</button>
+        <p id="loginError" class="login-error" role="alert" aria-live="polite"></p>
+      </form>
+      <div class="login-help"><strong>Need an account?</strong><span><a href="/register">Request a registry account and role</a>. An Admin must approve it before you can sign in.</span></div>
+      <p class="login-footnote">Academic prototype · Authentication does not establish legal authority over land.</p>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+</html>

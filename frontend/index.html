@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LandChain Registry — Digital Land Records</title>
+  <meta name="description" content="Blockchain-inspired digital land registry showcase frontend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-name">LandChain</div>
+          <div class="brand-sub">Digital Land Registry</div>
+        </div>
+      </div>
+
+      <nav class="nav-section" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <span class="icon">⌂</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="properties" type="button">
+          <span class="icon">▤</span><span>Properties</span>
+        </button>
+        <button class="nav-item" data-view="verification" type="button">
+          <span class="icon">⌕</span><span>Verify Record</span>
+        </button>
+        <button class="nav-item" data-view="transfers" type="button">
+          <span class="icon">↔</span><span>Transfers</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="mini-label">Registry status</div>
+        <div class="status-line"><span class="pulse"></span> Network healthy</div>
+        <div class="mini-copy">Records are synchronized locally for this demo.</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="avatar">AR</div>
+        <div>
+          <div class="profile-name">Registrar Demo</div>
+          <div class="profile-role">Administrator</div>
+        </div>
+        <button class="dots" type="button" aria-label="More options">•••</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu" type="button">☰</button>
+        <div>
+          <div class="eyebrow">Maharashtra Land Records</div>
+          <h1 id="pageTitle">Registry Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="network-pill"><span class="pulse"></span> Demo environment</div>
+          <button class="primary-btn" id="newTransferBtn" type="button">+ New transfer</button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="hero-grid">
+          <div class="hero-panel">
+            <div class="hero-kicker">TRUST LAYER</div>
+            <h2>Land records, built to be <span>traceable.</span></h2>
+            <p>Search ownership records, inspect document verification, and follow every transfer from registration to the latest state.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" data-jump="properties" type="button">Explore properties</button>
+              <button class="ghost-btn" data-jump="verification" type="button">Verify a record →</button>
+            </div>
+            <div class="hero-note"><span>SHA-256</span> integrity layer ready for backend integration</div>
+          </div>
+
+          <div class="chain-card">
+            <div class="chain-header">
+              <span>Record integrity</span>
+              <span class="tag green">Verified</span>
+            </div>
+            <div class="chain-visual">
+              <div class="chain-node">
+                <div class="node-dot">01</div>
+                <div><strong>Registration</strong><small>Original record</small></div>
+              </div>
+              <div class="chain-line"><span></span><span></span><span></span></div>
+              <div class="chain-node">
+                <div class="node-dot">02</div>
+                <div><strong>Ownership</strong><small>Transfer history</small></div>
+              </div>
+              <div class="chain-line"><span></span><span></span><span></span></div>
+              <div class="chain-node">
+                <div class="node-dot">03</div>
+                <div><strong>Verification</strong><small>Document checks</small></div>
+              </div>
+            </div>
+            <div class="hash-box">
+              <span>Latest record hash</span>
+              <code>9f8b72e4...b9d41c</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <div><span>Total properties</span><strong>6</strong><small>+1 this month</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <div><span>Verified documents</span><strong>5</strong><small>1 awaiting review</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon amber">↔</div>
+            <div><span>Ownership transfers</span><strong>3</strong><small>All auditable</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon purple">⌁</div>
+            <div><span>QR records</span><strong>6</strong><small>Ready to verify</small></div>
+          </article>
+        </div>
+
+        <div class="section-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">RECENT ACTIVITY</div><h3>Latest registry events</h3></div>
+              <button class="text-btn" data-jump="transfers" type="button">View all →</button>
+            </div>
+            <div class="activity-list" id="activityList"></div>
+          </section>
+
+          <section class="panel spotlight-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">FEATURED RECORD</div><h3>P001 · Residential Flat</h3></div>
+              <span class="tag green">Registered</span>
+            </div>
+            <div class="spotlight-owner">
+              <div class="owner-avatar">PP</div>
+              <div><span>Current owner</span><strong>Priya Patil</strong><small>Kothrud, Pune · 1,200 sq.ft</small></div>
+            </div>
+            <div class="detail-pairs">
+              <div><span>Property ID</span><strong>P001</strong></div>
+              <div><span>Registration</span><strong>15 Jan 2023</strong></div>
+              <div><span>Document</span><strong>Sale Deed</strong></div>
+              <div><span>Integrity</span><strong class="verified-text">✓ Verified</strong></div>
+            </div>
+            <button class="outline-btn full" data-property="P001" type="button">Open property record</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="propertiesView">
+        <div class="view-toolbar">
+          <div>
+            <div class="section-kicker">REGISTRY DIRECTORY</div>
+            <h2>Property records</h2>
+            <p>Browse the locally synchronized property register.</p>
+          </div>
+          <div class="search-wrap">
+            <span>⌕</span><input id="propertySearch" type="search" placeholder="Search ID, owner, city..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="filter-row">
+          <button class="filter-chip active" data-filter="all" type="button">All</button>
+          <button class="filter-chip" data-filter="Registered" type="button">Registered</button>
+          <button class="filter-chip" data-filter="Pending" type="button">Pending</button>
+          <button class="filter-chip" data-filter="Disputed" type="button">Disputed</button>
+        </div>
+        <div class="table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Property</th><th>Location</th><th>Area</th><th>Owner</th><th>Status</th><th></th></tr></thead>
+              <tbody id="propertyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="verificationView">
+        <div class="verification-grid">
+          <section class="verify-hero panel">
+            <div class="section-kicker">PUBLIC VERIFICATION</div>
+            <h2>Verify a land record in seconds.</h2>
+            <p>Enter a property ID or QR payload to inspect ownership, document verification, and record integrity.</p>
+            <div class="verify-input"><span>⌕</span><input id="verifyInput" type="text" placeholder="Try P001 or P004" /><button id="verifyBtn" class="primary-btn" type="button">Verify</button></div>
+            <div class="quick-ids"><span>Quick lookup:</span><button data-verify="P001" type="button">P001</button><button data-verify="P004" type="button">P004</button><button data-verify="P006" type="button">P006</button></div>
+            <div id="verifyResult" class="verify-result hidden"></div>
+          </section>
+          <section class="panel qr-panel">
+            <div class="section-kicker">QR LOOKUP</div>
+            <h3>Record QR</h3>
+            <div class="qr-code" aria-label="Decorative QR code">
+              <span>▦</span>
+            </div>
+            <div class="qr-caption"><strong>Scan-ready record</strong><span>Future Flask route: /property/P001</span></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="transfersView">
+        <div class="view-toolbar">
+          <div><div class="section-kicker">AUDIT TRAIL</div><h2>Ownership transfers</h2><p>Every transfer is tied to a transaction record and ownership history entry.</p></div>
+          <button class="primary-btn" id="newTransferBtn2" type="button">+ New transfer</button>
+        </div>
+        <div class="timeline-panel panel" id="transferTimeline"></div>
+      </section>
+
+      <footer class="footer">LandChain Registry · Frontend showcase · Backend integration comes next</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="recordModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

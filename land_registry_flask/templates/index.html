@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LandChain Registry — Digital Land Records</title>
+  <meta name="description" content="Blockchain-inspired digital land registry showcase frontend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='ux.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='workflow.css') }}" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-name">LandChain</div>
+          <div class="brand-sub">Digital Land Registry</div>
+        </div>
+      </div>
+
+      <nav class="nav-section" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <span class="icon">⌂</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="properties" type="button">
+          <span class="icon">▤</span><span>Properties</span>
+        </button>
+        <button class="nav-item" data-view="verification" type="button">
+          <span class="icon">⌕</span><span>Verify Record</span>
+        </button>
+        <button class="nav-item" data-view="transfers" type="button">
+          <span class="icon">↔</span><span>Transfers</span>
+        </button>
+        <button class="nav-item" id="registerNav" data-view="register" type="button"><span class="icon">＋</span><span>Register property</span></button>
+        <button class="nav-item" data-view="map" type="button"><span class="icon">⌖</span><span>GIS map</span></button>
+        <button class="nav-item" data-view="extracts" type="button"><span class="icon">▧</span><span>7/12 extracts</span></button>
+        <button class="nav-item" data-view="analysis" type="button"><span class="icon">✦</span><span>AI review</span></button>
+        <button class="nav-item hidden" id="accountRequestsNav" data-view="accountRequests" type="button"><span class="icon">♙</span><span>Account requests</span></button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="mini-label">Registry status</div>
+        <div class="status-line" id="dbHealth"><span class="pulse"></span> Checking database…</div>
+        <div class="mini-copy">Local MySQL registry</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="avatar" id="profileAvatar">LC</div>
+        <div>
+          <div class="profile-name" id="profileName">Registry user</div>
+          <div class="profile-role" id="profileRole">Role</div>
+        </div>
+        <button class="signout-btn" id="logoutButton" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar" type="button">☰</button>
+        <div>
+          <div class="eyebrow">Maharashtra Land Records</div>
+          <h1 id="pageTitle">Registry Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="network-pill"><span class="pulse"></span> Demo environment</div>
+          <button class="primary-btn" id="newTransferBtn" type="button">+ New transfer</button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="hero-grid">
+          <div class="hero-panel">
+            <div class="hero-kicker">TRUST LAYER</div>
+            <h2>Land records, built to be <span>traceable.</span></h2>
+            <p>Search ownership records, inspect document verification, and follow every transfer from registration to the latest state.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" data-jump="properties" type="button">Explore properties</button>
+              <button class="ghost-btn" data-jump="verification" type="button">Verify a record →</button>
+            </div>
+            <div class="hero-note"><span>SHA-256</span> document checks · ownership history · local demo registry</div>
+          </div>
+
+          <div class="chain-card">
+            <div class="chain-header">
+              <span>Record integrity</span>
+              <span class="tag green">Verified</span>
+            </div>
+            <div class="chain-visual">
+              <div class="chain-node">
+                <div class="node-dot">01</div>
+                <div><strong>Registration</strong><small>Original record</small></div>
+              </div>
+              <div class="chain-line"><span></span><span></span><span></span></div>
+              <div class="chain-node">
+                <div class="node-dot">02</div>
+                <div><strong>Ownership</strong><small>Transfer history</small></div>
+              </div>
+              <div class="chain-line"><span></span><span></span><span></span></div>
+              <div class="chain-node">
+                <div class="node-dot">03</div>
+                <div><strong>Verification</strong><small>Document checks</small></div>
+              </div>
+            </div>
+            <div class="hash-box">
+              <span>Latest record hash</span>
+              <code id="latestHash">Loading live hash…</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <div><span>Total properties</span><strong id="statProperties">—</strong><small>From MySQL</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <div><span>Verified documents</span><strong id="statDocuments">—</strong><small>Hash checked</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon amber">↔</div>
+            <div><span>Ownership transfers</span><strong id="statTransfers">—</strong><small>From audit log</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon purple">⌁</div>
+            <div><span>QR records</span><strong id="statQrs">—</strong><small>Ready to scan</small></div>
+          </article>
+        </div>
+
+        <section class="demo-guide panel" id="demoGuideSection" aria-labelledby="demoGuideTitle">
+          <div class="demo-guide-copy">
+            <div class="section-kicker">PRESENTATION WALKTHROUGH</div>
+            <h3 id="demoGuideTitle">Show how integrity checks respond</h3>
+            <p>Use a dedicated demo record to compare a valid chain, a controlled history edit, and the restored chain.</p>
+          </div>
+          <ol class="demo-steps">
+            <li><span>1</span><div><strong>Choose a demo property</strong><small>Use an ID beginning with <code>DEMO-</code> or <code>MH-2026-DEMO-</code>.</small></div></li>
+            <li><span>2</span><div><strong>Show a normal ownership transfer</strong><small>AI review flags the old sample owner; the hash chain still passes. Transfer back to restore the match.</small></div></li>
+            <li><span>3</span><div><strong>Trigger controlled tampering</strong><small>The demo edits registration history text, not the saved hash.</small></div></li>
+            <li><span>4</span><div><strong>Show detection and blocking</strong><small>AI review flags the broken chain; transfer and signing are blocked.</small></div></li>
+            <li><span>5</span><div><strong>Reset and confirm recovery</strong><small>Reset restores the exact original text. Re-run review to show the chain passes again.</small></div></li>
+          </ol>
+          <div class="demo-controls">
+            <label for="demoPropertyInput">Demo property</label>
+            <div class="demo-control-row"><input id="demoPropertyInput" list="propertyOptions" autocomplete="off" placeholder="MH-2026-DEMO-0001" /><button class="outline-btn" id="demoStatusBtn" type="button">Check status</button></div>
+            <div class="demo-control-row"><button class="primary-btn" id="demoTamperBtn" type="button" disabled>Trigger demo tampering</button><button class="outline-btn" id="demoResetBtn" type="button" disabled>Reset demo record</button><button class="text-btn" id="demoAnalyzeBtn" type="button">Analyze result</button></div>
+            <div id="demoMessage" class="demo-message" role="status" aria-live="polite">Choose a dedicated demo-prefixed property. This demonstration intentionally alters one registration-history field and can restore it.</div>
+          </div>
+          <div class="demo-disclaimer"><strong>Demo only:</strong> do not use this action on real records. It is limited to IDs beginning <code>DEMO-</code> or <code>MH-2026-DEMO-</code>, and the app stores the original value for reset.</div>
+        </section>
+
+        <div class="section-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">RECENT ACTIVITY</div><h3>Latest registry events</h3></div>
+              <button class="text-btn" data-jump="transfers" type="button">View all →</button>
+            </div>
+            <div class="activity-list" id="activityList"></div>
+          </section>
+
+          <section class="panel spotlight-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">FEATURED RECORD</div><h3 id="featuredTitle">Loading…</h3></div>
+              <span class="tag green" id="featuredStatus">—</span>
+            </div>
+            <div class="spotlight-owner">
+              <div class="owner-avatar">PP</div>
+              <div><span>Current owner</span><strong id="featuredOwner">—</strong><small id="featuredPlace">—</small></div>
+            </div>
+            <div class="detail-pairs">
+              <div><span>Property ID</span><strong id="featuredNumber">—</strong></div>
+              <div><span>Registration</span><strong id="featuredDate">—</strong></div>
+              <div><span>Document</span><strong id="featuredDoc">—</strong></div>
+              <div><span>Integrity</span><strong class="verified-text" id="featuredIntegrity">Checking</strong></div>
+            </div>
+            <button class="outline-btn full" data-property="P001" type="button">Open property record</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="propertiesView">
+        <div class="view-toolbar">
+          <div>
+            <div class="section-kicker">REGISTRY DIRECTORY</div>
+            <h2>Property records</h2>
+            <p>Browse the locally synchronized property register.</p>
+          </div>
+          <div class="search-wrap">
+            <span>⌕</span><input id="propertySearch" type="search" placeholder="Search ID, owner, city..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="filter-row">
+          <button class="filter-chip active" data-filter="all" type="button">All</button>
+          <button class="filter-chip" data-filter="Registered" type="button">Registered</button>
+          <button class="filter-chip" data-filter="Pending" type="button">Pending</button>
+          <button class="filter-chip" data-filter="Disputed" type="button">Disputed</button>
+        </div>
+        <div class="table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Property</th><th>Location</th><th>Area</th><th>Owner</th><th>Status</th><th></th></tr></thead>
+              <tbody id="propertyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="verificationView">
+        <div class="verification-grid">
+          <section class="verify-hero panel">
+            <div class="section-kicker">PUBLIC VERIFICATION</div>
+            <h2>Verify a land record in seconds.</h2>
+            <p>Enter a property ID or QR payload to inspect ownership, document verification, and record integrity.</p>
+            <div class="verify-input"><span>⌕</span><input id="verifyInput" type="text" list="propertyOptions" autocomplete="off" placeholder="Type or choose a property number" /><button id="verifyBtn" class="primary-btn" type="button">Verify</button></div>
+            <div class="quick-ids"><span>Quick lookup:</span><button data-verify="P001" type="button">P001</button><button data-verify="P004" type="button">P004</button><button data-verify="P006" type="button">P006</button></div>
+            <div id="verifyResult" class="verify-result hidden"></div>
+          </section>
+          <section class="panel qr-panel">
+            <div class="section-kicker">QR LOOKUP</div>
+            <h3>Record QR</h3>
+            <div class="qr-code"><img id="verifyQr" alt="Live property verification QR code" /></div>
+            <div class="qr-caption"><strong>Live verification QR</strong><span>Opens the property verification page</span></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="transfersView">
+        <div class="view-toolbar">
+          <div><div class="section-kicker">TWO-PERSON REVIEW</div><h2>Transfer requests</h2><p>Submitting a request does not change ownership. A different reviewer must approve it before the registry updates.</p></div>
+          <button class="primary-btn" id="newTransferBtn2" type="button">+ Request transfer</button>
+        </div>
+        <section class="transfer-workflow panel" id="transferRequestSection">
+          <div class="workflow-heading"><div><div class="section-kicker">STEP 1 · REQUEST</div><h3>Prepare a transfer for review</h3><p>Include a meaningful reason and the supporting deed/reference number. This prototype records a reference, not an uploaded file.</p></div></div>
+          <div id="transferIntegrity" class="transfer-integrity" role="status" aria-live="polite">Choose a property to check registry-wide chain integrity.</div>
+          <form class="form-grid transfer-form" id="transferForm">
+            <label>Property<select id="transferProperty" required></select><small>Current owner and parcel details are confirmed again at approval.</small></label>
+            <label>Proposed new owner<select id="transferOwner" required></select><small>The current owner cannot be selected.</small></label>
+            <label class="wide-field">Reason for transfer<textarea id="transferReason" minlength="12" maxlength="255" required placeholder="Explain the basis for this proposed ownership change."></textarea><small>At least 12 characters.</small></label>
+            <label class="wide-field">Supporting document reference<input id="transferDocumentReference" maxlength="120" required placeholder="For example: registered deed reference number" /><small>Enter the document reference code. The file itself is not uploaded in this prototype.</small></label>
+            <label class="attestation wide-field"><input id="transferAcknowledgement" type="checkbox" required /><span>I confirm the details are ready for independent review. Submitting this request does not change ownership.</span></label>
+            <button class="primary-btn" id="commitTransferBtn" type="submit">Review transfer request</button>
+            <div id="transferMessage" class="form-message" aria-live="polite"></div>
+          </form>
+        </section>
+        <section class="transfer-workflow panel" id="approvalQueueSection">
+          <div class="workflow-heading"><div><div class="section-kicker">STEP 2 · INDEPENDENT REVIEW</div><h3 id="transferQueueTitle">Requests awaiting your decision</h3><p id="transferQueueHelp">Review the property, ownership, reason, and supporting reference. Requesters cannot approve their own requests.</p></div><button class="outline-btn" id="refreshTransferRequests" type="button">Refresh queue</button></div>
+          <div id="transferRequestQueue" class="request-queue"></div>
+        </section>
+        <section class="transfer-workflow panel">
+          <div class="workflow-heading"><div><div class="section-kicker">COMPLETED OWNERSHIP CHANGES</div><h3>Transfer history</h3><p>Only approved requests appear here as completed transfers.</p></div></div>
+          <div class="timeline-panel" id="transferTimeline"></div>
+        </section>
+      </section>
+
+      <section class="view" id="registerView">
+        <div class="view-toolbar"><div><div class="section-kicker">NEW RECORD</div><h2>Register a property</h2><p>Creates the property, initial history, audit transaction, document reference and QR record atomically.</p></div></div>
+        <form class="panel form-grid" id="registerForm">
+          <label>Owner<select id="registerOwner" required></select><small>Options are existing users in the registry.</small></label>
+          <label>Survey / property number<input name="property_number" maxlength="30" required placeholder="MH-2026-NEW-001" /></label>
+          <label>Property type<select name="property_type" required><option>Residential Flat</option><option>Residential Plot</option><option>Agricultural Land</option><option>Commercial Shop</option></select></label>
+          <label>Area (sq.ft)<input name="area" type="number" min="1" step="0.01" required /></label>
+          <label>Locality<input name="location" required /></label>
+          <label>City<input name="city" required /></label>
+          <label>Village<input name="village" /></label><label>Taluka<input name="taluka" /></label>
+          <label>District<input name="district" /></label><label>State<input name="state" value="Maharashtra" required /></label>
+          <label>PIN code<input name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required /></label>
+          <label>Latitude (optional)<input id="registerLatitude" name="latitude" type="number" min="-90" max="90" step="any" /><small>Auto-filled from a drawn boundary, or enter coordinates manually.</small></label>
+          <label>Longitude (optional)<input id="registerLongitude" name="longitude" type="number" min="-180" max="180" step="any" /><small>Auto-filled from a drawn boundary, or enter coordinates manually.</small></label>
+          <div class="plot-picker">
+            <div><strong>Plot the parcel boundary</strong><small>Zoom to the plot, start drawing, then click each corner in order. Finish the outline to save it with this property. The shape does not recalculate the recorded area and is not a verified survey.</small></div>
+            <div class="plot-actions"><button id="startRegistrationPlot" class="outline-btn" type="button">Start drawing</button><button id="finishRegistrationPlot" class="outline-btn" type="button">Finish outline</button><button id="undoRegistrationPoint" class="outline-btn" type="button">Undo point</button><button id="clearRegistrationPlot" class="outline-btn" type="button">Clear outline</button><button id="registrationMyLocation" class="outline-btn" type="button">Use my location</button></div>
+            <div id="registrationMap" class="plot-map"></div>
+            <div id="registrationMapMessage" class="form-message" aria-live="polite">Draw a boundary to use its center as the map marker, or enter coordinates above.</div>
+            <input id="registerBoundary" name="boundary_geojson" type="hidden" />
+          </div>
+          <label>Document reference<input name="document_number" /><small>Enter a deed/reference number, not a file. Leave blank for an auto-generated demo reference. The 7/12 sample is stored separately.</small></label>
+          <div class="session-actor"><strong>Recorded by your signed-in account</strong><span id="registrationActor">Your name and Registrar role will be recorded in the audit history.</span></div>
+          <button class="primary-btn" type="submit">Register and generate QR</button>
+          <div id="registerMessage" class="form-message" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="view" id="mapView">
+        <div class="view-toolbar"><div><div class="section-kicker">DATABASE COORDINATES</div><h2>Property map</h2><p>Draw boundaries for new or existing records. User-drawn outlines are not verified survey boundaries.</p></div></div>
+        <div class="panel map-editor-toolbar" id="mapEditorToolbar">
+          <label>Existing property<select id="boundaryProperty"></select></label>
+          <div class="plot-actions"><button id="locateBoundaryProperty" class="outline-btn" type="button">Locate property</button><button id="startExistingPlot" class="outline-btn" type="button">Draw / replace boundary</button><button id="finishExistingPlot" class="outline-btn" type="button">Finish outline</button><button id="undoExistingPoint" class="outline-btn" type="button">Undo point</button><button id="clearExistingPlot" class="outline-btn" type="button">Clear draft</button><button id="existingMyLocation" class="outline-btn" type="button">Use my location</button><button id="saveExistingPlot" class="primary-btn" type="button">Save boundary</button></div>
+          <div id="existingMapMessage" class="form-message" aria-live="polite">Choose a record to locate it. Draw a new outline to add or replace its saved boundary.</div>
+        </div>
+        <div id="propertyMap" class="map-panel panel"></div><div id="mapMessage" class="form-message"></div>
+      </section>
+
+      <section class="view" id="extractsView">
+        <div class="view-toolbar"><div><div class="section-kicker">SIMULATED MAHARASHTRA RECORD</div><h2>7/12 extract comparison</h2><p>Synthetic academic records only. This is not a government service or official extract.</p></div></div>
+        <div class="panel tool-panel"><div class="verify-input"><input id="extractInput" list="propertyOptions" autocomplete="off" placeholder="Type or choose a property number" /><button class="primary-btn" id="extractBtn" type="button">Compare record</button></div><div id="extractResult" class="extract-result hidden" aria-live="polite"></div></div>
+      </section>
+
+      <section class="view" id="analysisView">
+        <div class="view-toolbar"><div><div class="section-kicker">LOCAL RULE-BASED ASSISTANCE</div><h2>AI-assisted review</h2><p>Checks document references, the transaction chain, and available 7/12 fields. It is a screening aid, not proof of ownership.</p></div></div>
+        <div class="panel tool-panel"><div class="verify-input"><input id="analysisInput" list="propertyOptions" autocomplete="off" placeholder="Type or choose a property number" /><button class="primary-btn" id="analysisBtn" type="button">Analyze</button></div><div id="analysisResult" class="analysis-result hidden" aria-live="polite"></div></div>
+      </section>
+
+      <footer class="footer">LandChain Registry · Local academic prototype · Blockchain-inspired tamper-evident logging</footer>
+      <section class="view" id="accountRequestsView"><div class="panel transfer-workflow"><div class="workflow-heading"><div><div class="section-kicker">ADMINISTRATION</div><h3>Account requests</h3><p>Review the applicant and requested role. Select the role to grant, add a reason, then confirm.</p></div><button class="outline-btn" id="refreshAccountRequests" type="button">Refresh</button></div><div class="request-queue" id="accountRequestQueue"><p class="empty-state">Loading account requests…</p></div></div></section>
+    </main>
+  </div>
+
+  <datalist id="propertyOptions"></datalist>
+
+  <div class="workflow-modal-backdrop hidden" id="transferConfirmModal">
+    <section class="workflow-modal" role="dialog" aria-modal="true" aria-labelledby="transferConfirmTitle">
+      <button class="modal-close" data-close-workflow="transfer" type="button" aria-label="Close">×</button>
+      <div class="section-kicker">FINAL REQUEST REVIEW</div>
+      <h2 id="transferConfirmTitle">Confirm transfer request details</h2>
+      <p class="workflow-modal-intro">This submits a request for independent review. It does not change the current registered owner.</p>
+      <div class="workflow-summary" id="transferConfirmSummary"></div>
+      <label class="workflow-attestation"><input id="transferConfirmAcknowledgement" type="checkbox" /><span>I have reviewed the property, proposed owner, reason, and document reference. I understand ownership remains unchanged until a separate approver accepts this request.</span></label>
+      <div class="workflow-modal-actions"><button class="outline-btn" data-close-workflow="transfer" type="button">Go back</button><button class="primary-btn" id="confirmTransferRequest" type="button" disabled>Submit for independent review</button></div>
+    </section>
+  </div>
+
+  <div class="workflow-modal-backdrop hidden" id="decisionModal">
+    <section class="workflow-modal" role="dialog" aria-modal="true" aria-labelledby="decisionTitle">
+      <button class="modal-close" data-close-workflow="decision" type="button" aria-label="Close">×</button>
+      <div class="section-kicker">INDEPENDENT REVIEW</div>
+      <h2 id="decisionTitle">Review transfer request</h2>
+      <p class="workflow-modal-intro" id="decisionSummary"></p>
+      <label class="decision-note-label" for="decisionNote">Review note</label>
+      <textarea id="decisionNote" minlength="10" maxlength="500" placeholder="Record what you checked and the basis for this decision."></textarea>
+      <label class="workflow-attestation"><input id="decisionAcknowledgement" type="checkbox" /><span>I reviewed the request details and supporting document reference. My account is different from the requester’s.</span></label>
+      <div class="workflow-modal-actions"><button class="outline-btn" data-close-workflow="decision" type="button">Cancel</button><button class="primary-btn" id="confirmDecision" type="button" disabled>Confirm decision</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="recordModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
