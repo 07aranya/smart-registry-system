@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='ux.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='workflow.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='modern.css') }}" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
@@ -28,22 +29,49 @@
 
       <nav class="nav-section" aria-label="Main navigation">
         <button class="nav-item active" data-view="dashboard" type="button">
-          <span class="icon">⌂</span><span>Dashboard</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>Dashboard</span>
         </button>
         <button class="nav-item" data-view="properties" type="button">
-          <span class="icon">▤</span><span>Properties</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          <span>Properties</span>
         </button>
         <button class="nav-item" data-view="verification" type="button">
-          <span class="icon">⌕</span><span>Verify Record</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Verify Record</span>
+        </button>
+        <button class="nav-item" data-view="blockchain" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="2" y="2" rx="2"/><rect width="8" height="8" x="14" y="2" rx="2"/><rect width="8" height="8" x="8" y="14" rx="2"/><line x1="6" x2="18" y1="10" y2="10"/><line x1="12" x2="12" y1="10" y2="14"/></svg>
+          <span>Block Explorer</span>
+        </button>
+        <button class="nav-item" data-view="security" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+          <span>Security Lab</span>
         </button>
         <button class="nav-item" data-view="transfers" type="button">
-          <span class="icon">↔</span><span>Transfers</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+          <span>Transfers</span>
         </button>
-        <button class="nav-item" id="registerNav" data-view="register" type="button"><span class="icon">＋</span><span>Register property</span></button>
-        <button class="nav-item" data-view="map" type="button"><span class="icon">⌖</span><span>GIS map</span></button>
-        <button class="nav-item" data-view="extracts" type="button"><span class="icon">▧</span><span>7/12 extracts</span></button>
-        <button class="nav-item" data-view="analysis" type="button"><span class="icon">✦</span><span>AI review</span></button>
-        <button class="nav-item hidden" id="accountRequestsNav" data-view="accountRequests" type="button"><span class="icon">♙</span><span>Account requests</span></button>
+        <button class="nav-item" id="registerNav" data-view="register" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          <span>Register property</span>
+        </button>
+        <button class="nav-item" data-view="map" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+          <span>GIS map</span>
+        </button>
+        <button class="nav-item" data-view="extracts" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/><line x1="10" x2="10" y1="9" y2="9"/></svg>
+          <span>7/12 extracts</span>
+        </button>
+        <button class="nav-item" data-view="analysis" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
+          <span>AI review</span>
+        </button>
+        <button class="nav-item hidden" id="accountRequestsNav" data-view="accountRequests" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+          <span>Account requests</span>
+        </button>
       </nav>
 
       <div class="sidebar-card">
@@ -70,6 +98,10 @@
           <h1 id="pageTitle">Registry Overview</h1>
         </div>
         <div class="topbar-actions">
+          <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
           <div class="network-pill"><span class="pulse"></span> Demo environment</div>
           <button class="primary-btn" id="newTransferBtn" type="button">+ New transfer</button>
         </div>
@@ -191,22 +223,51 @@
           <div>
             <div class="section-kicker">REGISTRY DIRECTORY</div>
             <h2>Property records</h2>
-            <p>Browse the locally synchronized property register.</p>
+            <p>Browse the locally synchronized property register with multi-facet filters and card/table layouts.</p>
           </div>
-          <div class="search-wrap">
-            <span>⌕</span><input id="propertySearch" type="search" placeholder="Search ID, owner, city..." autocomplete="off" />
+          <div class="toolbar-controls">
+            <div class="search-wrap">
+              <span>⌕</span><input id="propertySearch" type="search" placeholder="Search ID, owner, city..." autocomplete="off" />
+            </div>
+            <select id="propertyTypeFilter" class="filter-select" aria-label="Filter by property type">
+              <option value="all">All property types</option>
+              <option value="Residential Flat">Residential Flat</option>
+              <option value="Residential Plot">Residential Plot</option>
+              <option value="Agricultural Land">Agricultural Land</option>
+              <option value="Commercial Shop">Commercial Shop</option>
+            </select>
+            <select id="propertySort" class="filter-select" aria-label="Sort properties">
+              <option value="id_asc">Default (ID order)</option>
+              <option value="area_desc">Area: Largest first</option>
+              <option value="area_asc">Area: Smallest first</option>
+              <option value="date_desc">Newest registered</option>
+              <option value="date_asc">Oldest registered</option>
+            </select>
+            <div class="view-mode-toggle" aria-label="View mode toggle">
+              <button class="view-mode-btn" id="viewModeTable" type="button" title="Table View" aria-label="Table View">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+              </button>
+              <button class="view-mode-btn active" id="viewModeGrid" type="button" title="Cards View" aria-label="Cards View">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              </button>
+            </div>
           </div>
         </div>
         <div class="filter-row">
-          <button class="filter-chip active" data-filter="all" type="button">All</button>
+          <button class="filter-chip active" data-filter="all" type="button">All statuses</button>
           <button class="filter-chip" data-filter="Registered" type="button">Registered</button>
           <button class="filter-chip" data-filter="Pending" type="button">Pending</button>
           <button class="filter-chip" data-filter="Disputed" type="button">Disputed</button>
         </div>
-        <div class="table-panel">
+        
+        <!-- Cards Grid View (Default) -->
+        <div class="property-grid" id="propertyCardsGrid"></div>
+
+        <!-- Table View (Alternate) -->
+        <div class="table-panel hidden" id="propertyTablePanel">
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Property</th><th>Location</th><th>Area</th><th>Owner</th><th>Status</th><th></th></tr></thead>
+              <thead><tr><th>Property</th><th>Location</th><th>Area</th><th>Owner</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody id="propertyTableBody"></tbody>
             </table>
           </div>
@@ -308,6 +369,154 @@
         <div class="panel tool-panel"><div class="verify-input"><input id="analysisInput" list="propertyOptions" autocomplete="off" placeholder="Type or choose a property number" /><button class="primary-btn" id="analysisBtn" type="button">Analyze</button></div><div id="analysisResult" class="analysis-result hidden" aria-live="polite"></div></div>
       </section>
 
+      <!-- Phase 2: Block Explorer View -->
+      <section class="view" id="blockchainView">
+        <div class="view-toolbar">
+          <div>
+            <div class="section-kicker">CRYPTOGRAPHIC LEDGER</div>
+            <h2>Blockchain Explorer</h2>
+            <p>Inspect the append-only SHA-256 transaction chain with sequential cryptographic hash linkage.</p>
+          </div>
+          <div class="toolbar-controls">
+            <button class="primary-btn" id="scanChainBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Scan & Verify Full Chain</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="blockchain-summary-bar">
+          <div class="summary-pill">
+            <small>Total Blocks / Transactions</small>
+            <strong id="chainTotalBlocks">—</strong>
+          </div>
+          <div class="summary-pill">
+            <small>Ledger Integrity Status</small>
+            <strong id="chainStatusBadge" class="verified-text">Checking…</strong>
+          </div>
+          <div class="summary-pill">
+            <small>Hashing Algorithm</small>
+            <strong>SHA-256 Canonical JSON</strong>
+          </div>
+          <div class="summary-pill">
+            <small>Genesis Anchor Hash</small>
+            <code>0000000000000000…</code>
+          </div>
+        </div>
+
+        <div class="scanner-card hidden" id="scanProgressCard">
+          <div class="scanner-header">
+            <div>
+              <strong id="scanProgressLabel">Verifying cryptographic hash links…</strong>
+              <div class="mini-copy" id="scanProgressDetail">Checking block 0 of 0</div>
+            </div>
+            <span class="tag green" id="scanResultBadge">Scanning</span>
+          </div>
+          <div class="scan-progress-wrap">
+            <div class="scan-progress-bar" id="scanProgressBar"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">SEQUENTIAL BLOCK STREAM</div>
+              <h3>Transaction Blocks (Height 1 to Latest)</h3>
+            </div>
+            <div class="mini-copy">Scroll horizontally or click any block to inspect cryptographic payload</div>
+          </div>
+          <div class="block-chain-ribbon" id="blockChainRibbon">
+            <div class="skeleton skeleton-card" style="width: 280px; flex-shrink: 0;"></div>
+            <div class="skeleton skeleton-card" style="width: 280px; flex-shrink: 0;"></div>
+            <div class="skeleton skeleton-card" style="width: 280px; flex-shrink: 0;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 20px;">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">BLOCK PAYLOAD & PROOF INSPECTOR</div>
+              <h3 id="inspectorBlockTitle">Select a block to inspect</h3>
+            </div>
+            <span class="tag" id="inspectorBlockTag">Waiting</span>
+          </div>
+          <div style="padding: 20px;" id="blockInspectorContent">
+            <p class="empty-state">Click on any block in the stream above to view its canonical JSON data, cryptographic link, and digital signature.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 2: Security Lab View -->
+      <section class="view" id="securityView">
+        <div class="view-toolbar">
+          <div>
+            <div class="section-kicker">AUDIT & CRYPTOGRAPHY LAB</div>
+            <h2>Security & Integrity Demonstration</h2>
+            <p>Explore how cryptographic hashing and tamper-evident chaining secure land records against unauthorized modification.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 22px;">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">CONCEPT 1 · LIVE CRYPTOGRAPHIC LAB</div>
+              <h3>The SHA-256 Avalanche Effect</h3>
+            </div>
+            <span class="tag purple">Interactive</span>
+          </div>
+          <div style="padding: 20px;">
+            <p class="mini-copy" style="font-size: 13px; line-height: 1.6; max-width: 800px;">
+              In a cryptographic hash function, even a 1-bit or 1-character change in the input produces an unpredictable, drastic change in the resulting hash (the <strong>Avalanche Effect</strong>). Try editing either side below to see how LandChain’s ledger detects unauthorized changes:
+            </p>
+            <div class="avalanche-container">
+              <div class="avalanche-box">
+                <strong style="color: var(--brand-emerald);">Sample Input A (Original Deed Record)</strong>
+                <textarea class="avalanche-input" id="avalancheInputA" rows="3">Owner: Rahul Sharma | Survey: MH-2026-0001 | Area: 1250 sq.ft</textarea>
+                <div style="margin-top: 10px; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Resulting SHA-256 Digest</div>
+                <div class="hash-output-display" id="avalancheHashA">Calculating…</div>
+              </div>
+              <div class="avalanche-box">
+                <strong style="color: var(--brand-rose);">Sample Input B (Tampered Variation)</strong>
+                <textarea class="avalanche-input" id="avalancheInputB" rows="3">Owner: Rahul Sharma | Survey: MH-2026-0001 | Area: 1251 sq.ft</textarea>
+                <div style="margin-top: 10px; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Resulting SHA-256 Digest</div>
+                <div class="hash-output-display" id="avalancheHashB" style="color: var(--brand-rose);">Calculating…</div>
+              </div>
+            </div>
+            <div id="avalancheDiffSummary" style="margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: var(--bg-tertiary); font-size: 13px;">
+              Diff: Calculating avalanche divergence…
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">CONCEPT 2 · DATABASE TAMPERING SIMULATOR</div>
+              <h3>Controlled Tamper & Auto-Heal Demonstration</h3>
+            </div>
+            <span class="tag amber">Demo Records</span>
+          </div>
+          <div style="padding: 20px;">
+            <p class="mini-copy" style="font-size: 13px; line-height: 1.6;">
+              Test the registry's tamper-detection mechanism against a dedicated demo property record. Intentionally altering the database history immediately breaks the cryptographic hash link and blocks transfers across the system.
+            </p>
+            <div class="demo-controls" style="margin-top: 16px;">
+              <label for="securityDemoProperty">Select Demo Property (beginning with DEMO- or MH-2026-DEMO-)</label>
+              <div class="demo-control-row">
+                <input id="securityDemoProperty" list="propertyOptions" autocomplete="off" placeholder="MH-2026-DEMO-0005" />
+                <button class="outline-btn" id="securityStatusBtn" type="button">Check Tamper Status</button>
+              </div>
+              <div class="demo-control-row" style="margin-top: 10px;">
+                <button class="primary-btn" id="securityTamperBtn" type="button" style="background: var(--brand-rose);">Inject Controlled Tamper</button>
+                <button class="outline-btn" id="securityResetBtn" type="button" style="border-color: var(--brand-emerald); color: var(--brand-emerald);">Auto-Heal / Reset Record</button>
+                <button class="ghost-btn" id="securityVerifyBtn" type="button">Inspect in Block Explorer →</button>
+              </div>
+              <div id="securityMessage" class="demo-message" style="margin-top: 14px;">Select an eligible demo property to inspect its tamper status.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <footer class="footer">LandChain Registry · Local academic prototype · Blockchain-inspired tamper-evident logging</footer>
       <section class="view" id="accountRequestsView"><div class="panel transfer-workflow"><div class="workflow-heading"><div><div class="section-kicker">ADMINISTRATION</div><h3>Account requests</h3><p>Review the applicant and requested role. Select the role to grant, add a reason, then confirm.</p></div><button class="outline-btn" id="refreshAccountRequests" type="button">Refresh</button></div><div class="request-queue" id="accountRequestQueue"><p class="empty-state">Loading account requests…</p></div></div></section>
     </main>
@@ -344,6 +553,22 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
       <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Phase 4: Printable Title Deed Certificate Modal -->
+  <div class="modal-backdrop hidden" id="certificateModal">
+    <div class="modal printable-area" style="max-width: 840px; padding: 24px; background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border-color); max-height: 90vh; overflow-y: auto;" role="dialog" aria-modal="true" aria-labelledby="certMainTitle">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;" class="no-print">
+        <div style="font-weight: 700; color: var(--text-primary); font-size: 14px;">Official Land Record Document</div>
+        <div style="display: flex; gap: 8px;">
+          <button class="primary-btn" id="printCertBtn" type="button">Print / Save as PDF</button>
+          <button class="outline-btn" id="closeCertBtn" type="button">Close</button>
+        </div>
+      </div>
+      <div id="certificateContent">
+        <!-- Rendered dynamically -->
+      </div>
     </div>
   </div>
 

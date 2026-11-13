@@ -1,0 +1,915 @@
+/* ==========================================================================
+   LandChain Registry — Modern Design System (modern.css)
+   Unified Tokens, Dark/Light Themes, SVG Icons, Cards View & Modern Components
+   ========================================================================== */
+
+/* --- Theme Tokens --- */
+:root,
+[data-theme="dark"] {
+  --bg-primary: #0b101b;
+  --bg-secondary: #101827;
+  --bg-tertiary: #162032;
+  --bg-glass: rgba(16, 24, 39, 0.78);
+  --border-color: #202d42;
+  --border-focus: #3b82f6;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  
+  --brand-emerald: #10b981;
+  --brand-emerald-soft: rgba(16, 185, 129, 0.12);
+  --brand-blue: #3b82f6;
+  --brand-blue-soft: rgba(59, 130, 246, 0.12);
+  --brand-amber: #f59e0b;
+  --brand-amber-soft: rgba(245, 158, 11, 0.12);
+  --brand-purple: #8b5cf6;
+  --brand-purple-soft: rgba(139, 92, 246, 0.12);
+  --brand-rose: #f43f5e;
+  --brand-rose-soft: rgba(244, 63, 94, 0.12);
+  
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.55);
+  
+  --sidebar-bg: #090e18;
+  --card-bg: #111a2c;
+  --card-hover: #16223a;
+  
+  --badge-green-bg: rgba(16, 185, 129, 0.15);
+  --badge-green-text: #34d399;
+  --badge-amber-bg: rgba(245, 158, 11, 0.15);
+  --badge-amber-text: #fbbf24;
+  --badge-blue-bg: rgba(59, 130, 246, 0.15);
+  --badge-blue-text: #60a5fa;
+  --badge-red-bg: rgba(244, 63, 94, 0.15);
+  --badge-red-text: #fb7185;
+}
+
+[data-theme="light"] {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f5f9;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --border-color: #e2e8f0;
+  --border-focus: #2563eb;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  
+  --brand-emerald: #059669;
+  --brand-emerald-soft: #ecfdf5;
+  --brand-blue: #2563eb;
+  --brand-blue-soft: #eff6ff;
+  --brand-amber: #d97706;
+  --brand-amber-soft: #fffbeb;
+  --brand-purple: #7c3aed;
+  --brand-purple-soft: #f5f3ff;
+  --brand-rose: #e11d48;
+  --brand-rose-soft: #fff1f2;
+  
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 40px -10px rgba(15, 23, 42, 0.12);
+  
+  --sidebar-bg: #111a2c;
+  --card-bg: #ffffff;
+  --card-hover: #f8fafc;
+  
+  --badge-green-bg: #dcfce7;
+  --badge-green-text: #15803d;
+  --badge-amber-bg: #fef3c7;
+  --badge-amber-text: #b45309;
+  --badge-blue-bg: #dbeafe;
+  --badge-blue-text: #1d4ed8;
+  --badge-red-bg: #ffe4e6;
+  --badge-red-text: #be123c;
+}
+
+/* Base Overrides */
+body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Sidebar Modernization */
+.sidebar {
+  background: var(--sidebar-bg) !important;
+  border-right: 1px solid var(--border-color);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25) !important;
+}
+
+.nav-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  border-radius: 10px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.nav-item svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease, stroke 0.2s ease;
+}
+
+.nav-item:hover svg {
+  transform: scale(1.1);
+  stroke: #fff;
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.08)) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 0 var(--brand-emerald) !important;
+}
+
+.nav-item.active svg {
+  stroke: var(--brand-emerald) !important;
+}
+
+/* Topbar & Header */
+.topbar {
+  border-bottom: 1px solid var(--border-color) !important;
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar h1 {
+  color: var(--text-primary) !important;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--brand-blue);
+  background: var(--bg-tertiary);
+  transform: scale(1.05);
+}
+
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: block;
+}
+
+[data-theme="light"] .theme-icon-sun {
+  display: block;
+}
+[data-theme="light"] .theme-icon-moon {
+  display: none;
+}
+
+/* Network Pill */
+.network-pill {
+  background: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Panels & Cards */
+.panel,
+.table-panel,
+.chain-card,
+.stat-card {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.panel-heading {
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+/* Stat Cards */
+.stat-card {
+  background: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.stat-card strong {
+  color: var(--text-primary) !important;
+  font-size: 26px !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+}
+
+.stat-card span {
+  color: var(--text-secondary) !important;
+}
+
+/* Table Styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-muted) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  padding: 12px 16px !important;
+}
+
+td {
+  border-bottom: 1px solid var(--border-color) !important;
+  color: var(--text-secondary) !important;
+  padding: 14px 16px !important;
+}
+
+tr:hover td {
+  background: var(--card-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+td strong {
+  color: var(--text-primary) !important;
+}
+
+/* ==========================================================================
+   Properties View Toolbar & View Switcher
+   ========================================================================== */
+.view-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.filter-select:focus {
+  border-color: var(--brand-blue);
+}
+
+.view-mode-toggle {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  gap: 3px;
+}
+
+.view-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-mode-btn.active {
+  background: var(--card-bg);
+  color: var(--brand-emerald);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.view-mode-btn:hover:not(.active) {
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Property Cards Grid Layout
+   ========================================================================== */
+.property-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.property-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.property-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: var(--shadow-md);
+}
+
+.property-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.property-id-badge {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.property-type-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue);
+  white-space: nowrap;
+}
+
+.property-card-body {
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.card-info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.card-info-row svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.card-info-row strong {
+  color: var(--text-primary);
+}
+
+.property-card-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  margin-top: 4px;
+}
+
+.metric-item span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.metric-item strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.property-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  margin-top: auto;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-badge.registered {
+  background: var(--badge-green-bg);
+  color: var(--badge-green-text);
+}
+.status-badge.pending {
+  background: var(--badge-amber-bg);
+  color: var(--badge-amber-text);
+}
+.status-badge.disputed {
+  background: var(--badge-red-bg);
+  color: var(--badge-red-text);
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn-sm {
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.action-btn-sm:hover {
+  background: var(--brand-blue);
+  color: #fff;
+  border-color: var(--brand-blue);
+}
+
+/* ==========================================================================
+   Loading Skeletons
+   ========================================================================== */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--card-hover) 37%, var(--bg-tertiary) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+  border-radius: 6px;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.skeleton-card {
+  height: 220px;
+  border-radius: 16px;
+}
+
+/* ==========================================================================
+   Phase 2: Visual Block Explorer & Security Lab
+   ========================================================================== */
+.blockchain-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.summary-pill {
+  padding: 14px 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-pill small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.summary-pill strong {
+  font-size: 18px;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--text-primary);
+}
+
+/* Chain Verification Scanner */
+.scanner-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 22px;
+}
+
+.scanner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.scan-progress-wrap {
+  margin-top: 14px;
+  background: var(--bg-tertiary);
+  border-radius: 999px;
+  height: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.scan-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brand-emerald), var(--brand-blue));
+  transition: width 0.2s ease;
+}
+
+/* Horizontal Visual Block Ribbon */
+.block-chain-ribbon {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 10px 4px 20px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+
+.block-chain-ribbon::-webkit-scrollbar {
+  height: 6px;
+}
+.block-chain-ribbon::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.block-node {
+  flex: 0 0 280px;
+  background: var(--card-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.block-node:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-blue);
+  box-shadow: var(--shadow-md);
+}
+
+.block-node.valid {
+  border-color: var(--brand-emerald);
+}
+
+.block-node.broken {
+  border-color: var(--brand-rose);
+  background: rgba(244, 63, 94, 0.05);
+  animation: pulse-broken 1.5s infinite;
+}
+
+@keyframes pulse-broken {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+}
+
+.block-node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.block-height {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.block-node-hash {
+  font-family: monospace;
+  font-size: 10px;
+  background: var(--bg-tertiary);
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 4px 0;
+}
+
+.block-connector {
+  position: absolute;
+  right: -17px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 18px;
+  z-index: 2;
+}
+
+/* Security Lab / Avalanche Simulator */
+.avalanche-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.avalanche-box {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.avalanche-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: monospace;
+  margin-top: 8px;
+}
+
+.hash-output-display {
+  font-family: monospace;
+  font-size: 12px;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  word-break: break-all;
+  color: var(--brand-emerald);
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Phase 3: GIS Map Controls & Area Calculator HUD
+   ========================================================================== */
+.map-hud-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 16px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.map-layer-switcher {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 5px;
+  z-index: 1000;
+  display: flex;
+  gap: 4px;
+  box-shadow: var(--shadow-md);
+}
+
+.map-layer-btn {
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.map-layer-btn.active {
+  background: var(--brand-emerald);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Phase 4: Authentic 7/12 Extract & Title Certificate
+   ========================================================================== */
+.official-712-paper {
+  background: #fffdf5;
+  color: #1a202c;
+  border: 3px double #78350f;
+  border-radius: 4px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  font-family: 'DM Sans', 'Noto Sans Devanagari', serif;
+  position: relative;
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.watermark-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.04;
+  font-size: 58px;
+  font-weight: 900;
+  text-transform: uppercase;
+  transform: rotate(-30deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.official-header {
+  text-align: center;
+  border-bottom: 2px solid #78350f;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.official-header h2 {
+  font-size: 20px;
+  margin: 4px 0;
+  color: #78350f;
+  font-weight: 700;
+}
+
+.official-header h3 {
+  font-size: 15px;
+  margin: 2px 0;
+  color: #451a03;
+  font-weight: 600;
+}
+
+.official-table {
+  width: 100%;
+  border: 1px solid #78350f;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 12px;
+}
+
+.official-table th {
+  background: #fef3c7 !important;
+  color: #78350f !important;
+  border: 1px solid #78350f !important;
+  padding: 8px 10px !important;
+  font-weight: 700 !important;
+  text-align: left;
+}
+
+.official-table td {
+  border: 1px solid #78350f !important;
+  color: #1f2937 !important;
+  padding: 8px 10px !important;
+  background: transparent !important;
+}
+
+/* Certificate of Title Modal / View */
+.deed-certificate {
+  background: #fff;
+  color: #0f172a;
+  border: 8px double #065f46;
+  border-radius: 8px;
+  padding: 40px;
+  max-width: 800px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+
+.cert-emblem {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.cert-title {
+  font-family: 'Space Grotesk', serif;
+  font-size: 28px;
+  text-align: center;
+  color: #065f46;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 8px 0;
+}
+
+.cert-subtitle {
+  text-align: center;
+  color: #475569;
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+
+.cert-body {
+  line-height: 1.8;
+  font-size: 14px;
+  color: #334155;
+}
+
+.cert-signatures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.signature-stamp {
+  padding: 10px 18px;
+  border: 2px solid #059669;
+  border-radius: 8px;
+  color: #059669;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  display: inline-block;
+  transform: rotate(-3deg);
+}
+
+/* Print Styles */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-area,
+  .printable-area * {
+    visibility: visible;
+  }
+  .printable-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    box-shadow: none !important;
+    border-color: #000 !important;
+  }
+  .sidebar,
+  .topbar,
+  .no-print {
+    display: none !important;
+  }
+}

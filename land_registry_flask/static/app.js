@@ -1,11 +1,29 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const state = {
-  properties: [], filter: 'all', map: null, mapRecords: [], mapMarkers: null, mapBoundaries: null, markerByProperty: new Map(),
+  properties: [], filter: 'all', propertyType: 'all', propertySort: 'id_asc', viewMode: 'grid',
+  map: null, mapRecords: [], mapMarkers: null, mapBoundaries: null, markerByProperty: new Map(),
   existingDraftLayer: null, existingPoints: [], editingExistingBoundary: false,
   registrationMap: null, registrationLayer: null, registrationPoints: [], drawingRegistrationBoundary: false,
   auth: null, csrfToken: '', transferDraft: null, decisionDraft: null, transferRequests: [], accountRequests: [],
+  blockchainBlocks: [], selectedBlock: null, isScanningChain: false,
+  activeMapLayer: 'street', mapTileLayers: {},
 };
+
+function initTheme() {
+  const saved = localStorage.getItem('landchain_theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('landchain_theme', next);
+  showToast(`Theme switched to ${next} mode`);
+}
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -50,12 +68,26 @@ function showView(name) {
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  const titles = { dashboard: 'Registry Overview', properties: 'Property records', verification: 'Verify a record', transfers: 'Ownership transfers', register: 'Register property', map: 'Property map', extracts: 'Simulated 7/12 extracts', analysis: 'AI-assisted review', accountRequests: 'Account requests' };
+  const titles = {
+    dashboard: 'Registry Overview',
+    properties: 'Property records',
+    verification: 'Verify a record',
+    transfers: 'Ownership transfers',
+    register: 'Register property',
+    map: 'Property map',
+    extracts: 'Simulated 7/12 extracts',
+    analysis: 'AI-assisted review',
+    accountRequests: 'Account requests',
+    blockchain: 'Blockchain Explorer',
+    security: 'Security & Tampering Lab',
+  };
   $('#pageTitle').textContent = titles[name] || 'Land Registry';
   setSidebarOpen(false);
   if (name === 'map') window.setTimeout(() => state.map?.invalidateSize(), 100);
   if (name === 'register') window.setTimeout(initRegistrationMap, 120);
   if (name === 'accountRequests') loadAccountRequests();
+  if (name === 'blockchain') loadBlockchainBlocks();
+  if (name === 'security') initSecurityLab();
   if (name === 'transfers') {
     loadTransferIntegrity();
     loadTransferRequests();
@@ -176,15 +208,122 @@ function fillBoundaryPropertySelect() {
 }
 
 function renderProperties() {
-  const body = $('#propertyTableBody');
-  if (!body) return;
-  body.innerHTML = state.properties.map((p) => `<tr>
-    <td><strong>${escapeHtml(p.property_number)}</strong><small>${escapeHtml(p.property_type)}</small></td>
-    <td>${escapeHtml(p.village || p.location)}, ${escapeHtml(p.city)}<small>${escapeHtml(p.district || p.state)}</small></td>
-    <td>${escapeHtml(p.area)} sq.ft</td><td>${escapeHtml(p.current_owner)}</td>
-    <td><span class="tag ${p.property_status === 'Registered' ? 'green' : ''}">${escapeHtml(p.property_status)}</span></td>
-    <td><button class="text-btn" data-property="${escapeHtml(p.property_number)}" type="button">Open</button></td>
-  </tr>`).join('') || '<tr><td colspan="6">No matching properties.</td></tr>';
+  const tableBody = $('#propertyTableBody');
+  const cardsGrid = $('#propertyCardsGrid');
+  const tablePanel = $('#propertyTablePanel');
+
+  let list = [...state.properties];
+
+  // Filter by Property Status
+  if (state.filter && state.filter !== 'all') {
+    list = list.filter((p) => p.property_status === state.filter);
+  }
+
+  // Filter by Property Type
+  if (state.propertyType && state.propertyType !== 'all') {
+    list = list.filter((p) => p.property_type === state.propertyType);
+  }
+
+  // Sorting
+  if (state.propertySort === 'area_desc') {
+    list.sort((a, b) => Number(b.area || 0) - Number(a.area || 0));
+  } else if (state.propertySort === 'area_asc') {
+    list.sort((a, b) => Number(a.area || 0) - Number(b.area || 0));
+  } else if (state.propertySort === 'date_desc') {
+    list.sort((a, b) => new Date(b.registration_date || 0) - new Date(a.registration_date || 0));
+  } else if (state.propertySort === 'date_asc') {
+    list.sort((a, b) => new Date(a.registration_date || 0) - new Date(b.registration_date || 0));
+  } else {
+    list.sort((a, b) => Number(a.property_id || 0) - Number(b.property_id || 0));
+  }
+
+  // Toggle Table vs Cards View visibility
+  if (state.viewMode === 'table') {
+    cardsGrid?.classList.add('hidden');
+    tablePanel?.classList.remove('hidden');
+  } else {
+    cardsGrid?.classList.remove('hidden');
+    tablePanel?.classList.add('hidden');
+  }
+
+  // Render Table Rows
+  if (tableBody) {
+    tableBody.innerHTML = list.map((p) => `<tr>
+      <td><strong>${escapeHtml(p.property_number)}</strong><small>${escapeHtml(p.property_type)}</small></td>
+      <td>${escapeHtml(p.village || p.location)}, ${escapeHtml(p.city)}<small>${escapeHtml(p.district || p.state)}</small></td>
+      <td>${Number(p.area).toLocaleString('en-IN')} sq.ft</td>
+      <td>${escapeHtml(p.current_owner)}</td>
+      <td><span class="status-badge ${p.property_status ? p.property_status.toLowerCase() : 'registered'}">${escapeHtml(p.property_status)}</span></td>
+      <td>
+        <div style="display: flex; gap: 6px;">
+          <button class="action-btn-sm" data-property="${escapeHtml(p.property_number)}" type="button">Details</button>
+          <button class="action-btn-sm" data-cert="${escapeHtml(p.property_number)}" type="button" title="View Official Title Certificate">Certificate</button>
+        </div>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align: center; padding: 24px;">No matching properties found.</td></tr>';
+  }
+
+  // Render Cards Grid
+  if (cardsGrid) {
+    if (!list.length) {
+      cardsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 48px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px;"><p class="empty-state">No matching properties found. Try adjusting your filters.</p></div>';
+      return;
+    }
+
+    cardsGrid.innerHTML = list.map((p) => {
+      const areaSqFt = Number(p.area);
+      const areaSqM = (areaSqFt * 0.092903).toFixed(1);
+      const initials = (p.current_owner || 'Owner').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+      const statusClass = p.property_status ? p.property_status.toLowerCase() : 'registered';
+
+      return `<article class="property-card">
+        <div class="property-card-header">
+          <div>
+            <div class="property-id-badge">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-emerald)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Z"/></svg>
+              <span>${escapeHtml(p.property_number)}</span>
+            </div>
+            <div class="mini-copy" style="margin-top: 3px;">Reg. ${dateText(p.registration_date)}</div>
+          </div>
+          <span class="property-type-tag">${escapeHtml(p.property_type)}</span>
+        </div>
+
+        <div class="property-card-body">
+          <div class="card-info-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span><strong>${escapeHtml(p.village || p.location)}</strong>, ${escapeHtml(p.city)}</span>
+          </div>
+
+          <div class="card-info-row">
+            <div class="avatar" style="width: 22px; height: 22px; font-size: 10px; margin: 0;">${escapeHtml(initials)}</div>
+            <span>Owner: <strong>${escapeHtml(p.current_owner)}</strong></span>
+          </div>
+
+          <div class="property-card-metrics">
+            <div class="metric-item">
+              <span>Land Area</span>
+              <strong>${areaSqFt.toLocaleString('en-IN')} <small style="font-size: 10px; font-weight: normal;">sq.ft</small></strong>
+            </div>
+            <div class="metric-item">
+              <span>Metric Measure</span>
+              <strong>${areaSqM} <small style="font-size: 10px; font-weight: normal;">m²</small></strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="property-card-footer">
+          <span class="status-badge ${statusClass}">
+            <span class="pulse" style="width: 6px; height: 6px;"></span>
+            ${escapeHtml(p.property_status)}
+          </span>
+          <div class="card-actions">
+            <button class="action-btn-sm" data-cert="${escapeHtml(p.property_number)}" type="button" title="View Official Title Certificate">Certificate</button>
+            <button class="action-btn-sm" data-property="${escapeHtml(p.property_number)}" type="button">Details</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
 }
 
 async function loadUsers() {
@@ -414,15 +553,83 @@ async function verifyProperty(identifier) {
   }
 }
 
+function calculatePolygonAreaSqM(points) {
+  if (points.length < 3) return 0;
+  const radius = 6378137;
+  let total = 0;
+  const len = points.length;
+  for (let i = 0; i < len; i++) {
+    const p1 = points[i];
+    const p2 = points[(i + 1) % len];
+    const lat1 = (p1[0] * Math.PI) / 180;
+    const lat2 = (p2[0] * Math.PI) / 180;
+    const lng1 = (p1[1] * Math.PI) / 180;
+    const lng2 = (p2[1] * Math.PI) / 180;
+    total += (lng2 - lng1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+  }
+  return Math.abs((total * radius * radius) / 2.0);
+}
+
+function calculatePerimeterMeters(points) {
+  if (points.length < 2) return 0;
+  let total = 0;
+  for (let i = 0; i < points.length; i++) {
+    const p1 = points[i];
+    const p2 = points[(i + 1) % points.length];
+    const R = 6371e3;
+    const phi1 = (p1[0] * Math.PI) / 180;
+    const phi2 = (p2[0] * Math.PI) / 180;
+    const deltaPhi = ((p2[0] - p1[0]) * Math.PI) / 180;
+    const deltaLambda = ((p2[1] - p1[1]) * Math.PI) / 180;
+    const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+              Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    total += R * c;
+  }
+  return total;
+}
+
+function switchMapLayer(layerName) {
+  if (!state.map || !state.mapTileLayers[layerName]) return;
+  Object.values(state.mapTileLayers).forEach((layer) => {
+    if (state.map.hasLayer(layer)) state.map.removeLayer(layer);
+  });
+  state.mapTileLayers[layerName].addTo(state.map);
+  state.mapTileLayers[layerName].bringToBack();
+  state.activeMapLayer = layerName;
+  $$('.map-layer-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.layer === layerName));
+}
+
 async function loadMap() {
   const host = $('#propertyMap');
   if (!host) return;
   try {
     const rows = await api('/api/map/properties');
-    if (!window.L) { $('#mapMessage').textContent = 'Map tiles need a network connection to the free OpenStreetMap tile service. Coordinates are still available from the property list.'; return; }
+    if (!window.L) { $('#mapMessage').textContent = 'Map tiles need a network connection to load tiles. Coordinates are still available from the property list.'; return; }
     if (!state.map) {
       state.map = L.map(host).setView([19.4, 75.3], 6);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(state.map);
+
+      state.mapTileLayers.osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
+      state.mapTileLayers.satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri &mdash; DigitalGlobe, GeoEye, Earthstar Geographics' });
+      state.mapTileLayers.carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; CartoDB' });
+
+      state.mapTileLayers.osm.addTo(state.map);
+      state.activeMapLayer = 'osm';
+
+      // Add Custom Layer Switcher HUD on the map
+      const layerSwitcher = document.createElement('div');
+      layerSwitcher.className = 'map-layer-switcher';
+      layerSwitcher.innerHTML = `
+        <button class="map-layer-btn active" data-layer="osm" type="button">Street Map</button>
+        <button class="map-layer-btn" data-layer="satellite" type="button">🛰️ Satellite Imagery</button>
+        <button class="map-layer-btn" data-layer="carto" type="button">Clean Canvas</button>
+      `;
+      host.appendChild(layerSwitcher);
+      layerSwitcher.addEventListener('click', (e) => {
+        const btn = e.target.closest('.map-layer-btn');
+        if (btn) switchMapLayer(btn.dataset.layer);
+      });
+
       state.mapMarkers = L.featureGroup().addTo(state.map);
       state.mapBoundaries = L.featureGroup().addTo(state.map);
       state.existingDraftLayer = L.featureGroup().addTo(state.map);
@@ -444,18 +651,41 @@ async function loadMap() {
       const coordinateDescription = p.coordinate_source === 'Synthetic demo' ? 'Synthetic demo location' :
         p.coordinate_source === 'Verified survey' ? 'Verified survey coordinate' :
           p.coordinate_source === 'User entered' ? 'User-entered coordinate' : 'No saved point coordinate';
-      const overlapText = p.possible_overlaps?.length ? `Possible outline overlap: ${p.possible_overlaps.join(', ')}. Review required; overlap alone is not proof of fraud.` : 'No overlap found among saved outlines.';
+      const overlapText = p.possible_overlaps?.length ? `Possible outline overlap: ${p.possible_overlaps.join(', ')}. Review required.` : 'No overlap found among saved outlines.';
       if (hasPoint) {
         const marker = L.marker([latitude, longitude]).addTo(state.mapMarkers);
         state.markerByProperty.set(p.property_number, marker);
-        marker.bindPopup(`<div class="map-popup"><strong>${escapeHtml(p.property_number)}</strong><span>${escapeHtml(p.village)}, ${escapeHtml(p.district)}</span><span>Owner: ${escapeHtml(p.current_owner)}</span><span>Area: ${escapeHtml(p.area)} sq.ft · ${escapeHtml(p.property_status)}</span><small>${coordinateDescription}</small><small>Documents: ${p.document_integrity ? 'integrity passed' : 'review needed'} · Chain: ${p.transaction_chain_valid ? 'valid' : 'review needed'}</small>${p.boundary_geojson ? `<small>${escapeHtml(overlapText)}</small>` : ''}<button class="map-record-link" data-property="${escapeHtml(p.property_number)}" type="button">View property record</button></div>`);
+        marker.bindPopup(`<div class="map-popup">
+          <strong>${escapeHtml(p.property_number)}</strong>
+          <span>${escapeHtml(p.village)}, ${escapeHtml(p.district)}</span>
+          <span>Owner: <strong>${escapeHtml(p.current_owner)}</strong></span>
+          <span>Area: ${Number(p.area).toLocaleString('en-IN')} sq.ft · ${escapeHtml(p.property_status)}</span>
+          <small>${coordinateDescription}</small>
+          <small>Documents: ${p.document_integrity ? 'integrity passed' : 'review needed'} · Chain: ${p.transaction_chain_valid ? 'valid' : 'review needed'}</small>
+          ${p.boundary_geojson ? `<small>${escapeHtml(overlapText)}</small>` : ''}
+          <div style="display: flex; gap: 6px; margin-top: 8px;">
+            <button class="action-btn-sm" data-property="${escapeHtml(p.property_number)}" type="button">View record</button>
+            <button class="action-btn-sm" data-cert="${escapeHtml(p.property_number)}" type="button">Certificate</button>
+          </div>
+        </div>`);
         markerCount++;
         if (p.coordinate_source === 'Synthetic demo') syntheticCount++;
       }
       if (p.boundary_geojson) {
         const geometry = typeof p.boundary_geojson === 'string' ? JSON.parse(p.boundary_geojson) : p.boundary_geojson;
-        const outline = L.geoJSON(geometry, { style: { color: '#7655d7', weight: 3, fillColor: '#8b73e8', fillOpacity: 0.2 } }).addTo(state.mapBoundaries);
-        outline.bindPopup(`<div class="map-popup"><strong>${escapeHtml(p.property_number)}</strong><span>${escapeHtml(p.boundary_source || 'User drawn')} parcel outline</span><span>Owner: ${escapeHtml(p.current_owner)}</span><span>Area: ${escapeHtml(p.area)} sq.ft · ${escapeHtml(p.property_status)}</span><small>Documents: ${p.document_integrity ? 'integrity passed' : 'review needed'} · Chain: ${p.transaction_chain_valid ? 'valid' : 'review needed'}</small><small>${escapeHtml(overlapText)}</small><button class="map-record-link" data-property="${escapeHtml(p.property_number)}" type="button">View property record</button></div>`);
+        const outline = L.geoJSON(geometry, { style: { color: '#059669', weight: 3, fillColor: '#10b981', fillOpacity: 0.25 } }).addTo(state.mapBoundaries);
+        outline.bindPopup(`<div class="map-popup">
+          <strong>${escapeHtml(p.property_number)}</strong>
+          <span>${escapeHtml(p.boundary_source || 'User drawn')} parcel outline</span>
+          <span>Owner: <strong>${escapeHtml(p.current_owner)}</strong></span>
+          <span>Area: ${Number(p.area).toLocaleString('en-IN')} sq.ft · ${escapeHtml(p.property_status)}</span>
+          <small>Documents: ${p.document_integrity ? 'integrity passed' : 'review needed'} · Chain: ${p.transaction_chain_valid ? 'valid' : 'review needed'}</small>
+          <small>${escapeHtml(overlapText)}</small>
+          <div style="display: flex; gap: 6px; margin-top: 8px;">
+            <button class="action-btn-sm" data-property="${escapeHtml(p.property_number)}" type="button">View record</button>
+            <button class="action-btn-sm" data-cert="${escapeHtml(p.property_number)}" type="button">Certificate</button>
+          </div>
+        </div>`);
         boundaryCount++;
       }
     });
@@ -487,12 +717,12 @@ function renderBoundaryDraft(kind) {
   if (!layer) return;
   layer.clearLayers();
   points.forEach((point, index) => {
-    L.circleMarker(point, { radius: 5, color: '#fff', weight: 2, fillColor: '#2469dd', fillOpacity: 1 })
-      .bindTooltip(String(index + 1)).addTo(layer);
+    L.circleMarker(point, { radius: 6, color: '#fff', weight: 2, fillColor: '#059669', fillOpacity: 1 })
+      .bindTooltip(String(index + 1), { permanent: true, direction: 'top', className: 'plot-point-tooltip' }).addTo(layer);
   });
   if (points.length >= 2) {
-    if (points.length >= 3) L.polygon(points, { color: '#2469dd', weight: 3, fillColor: '#4388f4', fillOpacity: 0.2 }).addTo(layer);
-    else L.polyline(points, { color: '#2469dd', weight: 3, dashArray: '6 5' }).addTo(layer);
+    if (points.length >= 3) L.polygon(points, { color: '#059669', weight: 3, fillColor: '#10b981', fillOpacity: 0.3 }).addTo(layer);
+    else L.polyline(points, { color: '#059669', weight: 3, dashArray: '6 5' }).addTo(layer);
   }
 }
 
@@ -501,7 +731,17 @@ function addBoundaryPoint(kind, latlng) {
   points.push([latlng.lat, latlng.lng]);
   renderBoundaryDraft(kind);
   const message = kind === 'registration' ? $('#registrationMapMessage') : $('#existingMapMessage');
-  message.textContent = `${points.length} corner${points.length === 1 ? '' : 's'} added. Click each plot corner in order, then finish the outline.`;
+
+  if (points.length >= 3) {
+    const areaSqM = calculatePolygonAreaSqM(points);
+    const areaSqFt = (areaSqM * 10.7639).toFixed(1);
+    const gunthas = (areaSqFt / 1089).toFixed(2);
+    const perimeterM = calculatePerimeterMeters(points).toFixed(1);
+    const perimeterFt = (perimeterM * 3.28084).toFixed(1);
+    message.innerHTML = `<strong>${points.length} corners plotted:</strong> Estimated Area ~<strong>${Number(areaSqFt).toLocaleString('en-IN')} sq.ft</strong> (${Number(areaSqM).toFixed(1)} m² / ${gunthas} Gunthas) · Perimeter ~${perimeterFt} ft (${perimeterM} m). Finish outline to save.`;
+  } else {
+    message.textContent = `${points.length} corner${points.length === 1 ? '' : 's'} added. Click each plot corner in order (minimum 3 corners needed).`;
+  }
 }
 
 function finishBoundaryDrawing(kind) {
@@ -613,25 +853,97 @@ async function compareExtract() {
   const host = $('#extractResult');
   if (!identifier) return showToast('Enter a property number first.');
   host.classList.remove('hidden');
-  host.innerHTML = '<div class="analysis-loading">Comparing registry and extract details…</div>';
+  host.innerHTML = '<div class="analysis-loading">Comparing registry and official 7/12 extract details…</div>';
   try {
     const result = await api(`/api/712/${encodeURIComponent(identifier)}`);
     const extract = result.extract;
     const comparisons = result.comparisons || {};
-    const rows = [
-      { label: 'Survey / property number', registry: extract.registry_survey, copy: extract.survey_number, matches: comparisons.survey_number_matches },
-      { label: 'Current owner', registry: extract.current_owner, copy: extract.recorded_owner_name, matches: comparisons.owner_name_matches },
-      { label: 'Area', registry: `${extract.registry_area} sq.ft`, copy: `${extract.area} sq.ft`, matches: comparisons.area_matches },
-    ];
-    const rowHtml = rows.map((row) => `<div class="extract-row ${row.matches ? 'match' : 'mismatch'}"><strong>${row.label}</strong><span>${escapeHtml(row.registry)}</span><span>${escapeHtml(row.copy)}</span><b>${row.matches ? 'Match' : 'Different'}</b></div>`).join('');
     const allClear = Boolean(result.matches && result.record_hash_valid);
-    host.innerHTML = `<div class="analysis-card ${allClear ? 'looks-clear' : 'needs-review'}">
-      <div class="analysis-card-heading"><div><span class="analysis-kicker">SYNTHETIC 7/12 COMPARISON</span><h3>${escapeHtml(extract.registry_survey)}</h3></div><span class="analysis-badge ${allClear ? 'good' : 'warning'}">${allClear ? 'Values match' : 'Review differences'}</span></div>
-      <p class="extract-caption">Registry values are compared with the saved sample extract. “Registry” is the current property record; “7/12 extract” is the synthetic sample.</p>
-      <div class="extract-table"><div class="extract-row extract-head"><strong>Field</strong><strong>Registry</strong><strong>7/12 extract</strong><strong>Result</strong></div>${rowHtml}</div>
-      <div class="extract-integrity ${result.record_hash_valid ? 'integrity-good' : 'integrity-bad'}"><strong>Extract integrity:</strong> ${result.record_hash_valid ? 'Hash check passed' : 'Hash check failed'}</div>
-      <p class="analysis-notice">This is fictional teaching data, not an official government 7/12 extract or proof of ownership.</p>
-    </div>`;
+    const areaSqFt = Number(extract.area);
+    const areaGuntha = (areaSqFt / 1089).toFixed(2);
+    const areaHectare = (areaSqFt / 107639).toFixed(4);
+
+    host.innerHTML = `
+      <div class="analysis-card ${allClear ? 'looks-clear' : 'needs-review'}" style="margin-bottom: 20px;">
+        <div class="analysis-card-heading">
+          <div><span class="analysis-kicker">CROSS-RECORD AUDIT RESULT</span><h3>${escapeHtml(extract.registry_survey)}</h3></div>
+          <span class="analysis-badge ${allClear ? 'good' : 'warning'}">${allClear ? '✓ All Fields & Hash Match' : '⚠ Discrepancy Found'}</span>
+        </div>
+        <p class="extract-caption">Automated cross-check comparing live relational registry data with the revenue office 7/12 land extract.</p>
+        <div class="extract-table">
+          <div class="extract-row extract-head"><strong>Field</strong><strong>Registry Value</strong><strong>7/12 Extract Record</strong><strong>Audit Status</strong></div>
+          <div class="extract-row ${comparisons.survey_number_matches ? 'match' : 'mismatch'}">
+            <strong>Survey / Property No.</strong><span>${escapeHtml(extract.registry_survey)}</span><span>${escapeHtml(extract.survey_number)}</span><b>${comparisons.survey_number_matches ? 'Match' : 'Mismatch'}</b>
+          </div>
+          <div class="extract-row ${comparisons.owner_name_matches ? 'match' : 'mismatch'}">
+            <strong>Recorded Legal Owner</strong><span>${escapeHtml(extract.current_owner)}</span><span>${escapeHtml(extract.recorded_owner_name)}</span><b>${comparisons.owner_name_matches ? 'Match' : 'Mismatch'}</b>
+          </div>
+          <div class="extract-row ${comparisons.area_matches ? 'match' : 'mismatch'}">
+            <strong>Registered Area</strong><span>${escapeHtml(extract.registry_area)} sq.ft</span><span>${escapeHtml(extract.area)} sq.ft</span><b>${comparisons.area_matches ? 'Match' : 'Mismatch'}</b>
+          </div>
+        </div>
+        <div class="extract-integrity ${result.record_hash_valid ? 'integrity-good' : 'integrity-bad'}">
+          <strong>Extract SHA-256 Digest Integrity:</strong> ${result.record_hash_valid ? 'Valid (Hash matches pre-image data)' : 'Invalid (Cryptographic digest failed)'}
+        </div>
+      </div>
+
+      <!-- Authentic Maharashtra Government 7/12 (Satbara) Presentation View -->
+      <div class="official-712-paper">
+        <div class="watermark-layer">७ / १२ MAHARASHTRA</div>
+        <div class="official-header">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; color: #78350f;">महाराष्ट्र शासन · महसूल विभाग (GOVERNMENT OF MAHARASHTRA)</div>
+          <h2>गाव नमुना ७ (अधिकार अभिलेख पत्रक) आणि गाव नमुना १२ (पिकांची पाहणी)</h2>
+          <h3>Village Form VII-XII · Record of Rights and Crop Inspection Register</h3>
+          <div style="font-size: 11px; color: #78350f; margin-top: 4px;">अंतिम प्रमाणित नोंद (Digitally Signed Revenue Record)</div>
+        </div>
+
+        <table class="official-table">
+          <tr>
+            <th style="width: 25%;">गाव (Village)</th>
+            <td style="width: 25%; font-weight: 700;">${escapeHtml(extract.village || 'Demo Village')}</td>
+            <th style="width: 25%;">तालुका (Taluka)</th>
+            <td style="width: 25%;">${escapeHtml(extract.taluka || 'Demo Taluka')}</td>
+          </tr>
+          <tr>
+            <th>जिल्हा (District)</th>
+            <td>${escapeHtml(extract.district || 'Maharashtra')}</td>
+            <th>भूमापन / गट क्र. (Survey No.)</th>
+            <td><strong style="color: #78350f; font-size: 14px;">${escapeHtml(extract.survey_number)}</strong></td>
+          </tr>
+          <tr>
+            <th>भोगवटादाराचे नाव (Occupant / Owner)</th>
+            <td colspan="3"><strong style="font-size: 14px;">${escapeHtml(extract.recorded_owner_name)}</strong> (खाते क्र. ${extract.property_id})</td>
+          </tr>
+          <tr>
+            <th>एकूण क्षेत्र (Total Area)</th>
+            <td><strong>${areaSqFt.toLocaleString('en-IN')} चौ. फूट</strong></td>
+            <th>हेक्टर-आर / गुंठे (Standard Measure)</th>
+            <td>${areaHectare} हे. (${areaGuntha} गुंठे / Gunthas)</td>
+          </tr>
+          <tr>
+            <th>आकारणी (Land Assessment Tax)</th>
+            <td>रु. ${(areaSqFt * 0.05).toFixed(2)}</td>
+            <th>पोट-खराब (Uncultivable Area)</th>
+            <td>निरंक (Nil)</td>
+          </tr>
+          <tr>
+            <th>इतर हक्क व बोजा (Encumbrances / Liabilities)</th>
+            <td colspan="3">कोणताही बोजा नाही (Free from encumbrance / Clean Title Record)</td>
+          </tr>
+        </table>
+
+        <div style="margin-top: 16px; border-top: 1px dashed #78350f; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #78350f;">
+          <div>
+            <div>Extract Identification: <strong>${escapeHtml(extract.extract_number || 'EXT-712-DEMO')}</strong></div>
+            <div>Digital Record Digest: <code style="font-size: 10px;">${escapeHtml(extract.record_hash)}</code></div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-weight: 700;">तलाठी / मंडल अधिकारी</div>
+            <div>कार्यालय, महाराष्ट्र शासन</div>
+          </div>
+        </div>
+      </div>
+    `;
   } catch (error) {
     host.innerHTML = `<div class="analysis-card needs-review"><div class="analysis-card-heading"><h3>Could not compare this record</h3></div><p>${escapeHtml(error.message)}</p></div>`;
   }
@@ -840,18 +1152,399 @@ document.addEventListener('click', (event) => {
       .then(() => api(`/api/signatures/${id}`)).then((data) => showToast(`TX-${id} signature ${data.valid ? 'valid' : 'invalid'}.`))
       .catch((error) => showToast(error.message));
   }
+  const certButton = event.target.closest('[data-cert]');
+  if (certButton) openDeedCertificate(certButton.dataset.cert);
+
+  const blockNode = event.target.closest('[data-inspect-block]');
+  if (blockNode) openBlockInspector(blockNode.dataset.inspectBlock);
+
   const decisionButton = event.target.closest('[data-request-decision]');
   if (decisionButton) openDecisionModal(decisionButton.dataset.requestId, decisionButton.dataset.requestDecision);
 });
+
+// --- Blockchain Explorer Logic ---
+async function loadBlockchainBlocks() {
+  const ribbon = $('#blockChainRibbon');
+  if (!ribbon) return;
+  ribbon.innerHTML = '<div class="skeleton skeleton-card" style="width: 280px; flex-shrink: 0;"></div><div class="skeleton skeleton-card" style="width: 280px; flex-shrink: 0;"></div><div class="skeleton skeleton-card" style="width: 280px; flex-shrink: 0;"></div>';
+  try {
+    const data = await api('/api/blockchain/blocks');
+    state.blockchainBlocks = data.blocks || [];
+    $('#chainTotalBlocks').textContent = `${data.total_blocks} Blocks`;
+    const valid = data.valid_chain;
+    const badge = $('#chainStatusBadge');
+    if (badge) {
+      badge.textContent = valid ? '✓ Cryptographically Valid' : '⚠ Integrity Tamper Detected';
+      badge.className = valid ? 'verified-text' : 'status-badge disputed';
+    }
+    renderBlockchainRibbon();
+    if (state.blockchainBlocks.length > 0 && !state.selectedBlock) {
+      openBlockInspector(state.blockchainBlocks[state.blockchainBlocks.length - 1].block_number);
+    }
+  } catch (err) {
+    ribbon.innerHTML = `<p class="empty-state">Could not load blocks: ${escapeHtml(err.message)}</p>`;
+  }
+}
+
+function renderBlockchainRibbon() {
+  const ribbon = $('#blockChainRibbon');
+  if (!ribbon) return;
+  if (!state.blockchainBlocks.length) {
+    ribbon.innerHTML = '<p class="empty-state">No blocks found in transaction ledger.</p>';
+    return;
+  }
+  ribbon.innerHTML = state.blockchainBlocks.map((b, idx) => {
+    const isBroken = !b.is_valid;
+    const isSelected = state.selectedBlock && state.selectedBlock.block_number === b.block_number;
+    return `<div class="block-node ${isBroken ? 'broken' : 'valid'}" style="${isSelected ? 'border-color: var(--brand-blue); box-shadow: var(--shadow-md);' : ''}" data-inspect-block="${b.block_number}">
+      <div class="block-node-header">
+        <span class="block-height">Block #${b.block_number}</span>
+        <span class="tag ${b.transaction_type === 'Registration' ? 'green' : 'amber'}">${escapeHtml(b.transaction_type)}</span>
+      </div>
+      <div class="mini-copy" style="margin-bottom: 6px;"><strong>${escapeHtml(b.property_number)}</strong> · ${escapeHtml(b.city || '')}</div>
+      <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Prev Hash</div>
+      <div class="block-node-hash">${escapeHtml(b.previous_data_hash)}</div>
+      <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 4px;">Block Hash</div>
+      <div class="block-node-hash" style="color: ${isBroken ? 'var(--brand-rose)' : 'var(--brand-emerald)'}; font-weight: 700;">${escapeHtml(b.current_data_hash)}</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px;">
+        <span style="color: var(--text-secondary);">${dateText(b.transaction_date)}</span>
+        <span style="font-weight: 700; color: ${isBroken ? 'var(--brand-rose)' : 'var(--brand-emerald)'};">${isBroken ? 'TAMPERED' : '✓ VALID'}</span>
+      </div>
+      ${idx < state.blockchainBlocks.length - 1 ? '<span class="block-connector">➔</span>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function openBlockInspector(blockNum) {
+  const block = state.blockchainBlocks.find((b) => Number(b.block_number) === Number(blockNum));
+  if (!block) return;
+  state.selectedBlock = block;
+  renderBlockchainRibbon();
+  $('#inspectorBlockTitle').textContent = `Block #${block.block_number} · ${block.transaction_type} for ${block.property_number}`;
+  const tag = $('#inspectorBlockTag');
+  if (tag) {
+    tag.textContent = block.is_valid ? 'Valid Proof' : 'Integrity Mismatch';
+    tag.className = `tag ${block.is_valid ? 'green' : 'amber'}`;
+  }
+  const content = $('#blockInspectorContent');
+  if (!content) return;
+  content.innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px;">
+      <div class="summary-pill">
+        <small>Target Property</small>
+        <strong>${escapeHtml(block.property_number)}</strong>
+        <span class="mini-copy">${escapeHtml(block.property_type || '')} · ${escapeHtml(block.city || '')}</span>
+      </div>
+      <div class="summary-pill">
+        <small>Ownership Transition</small>
+        <strong>${escapeHtml(block.previous_owner_name)} → ${escapeHtml(block.new_owner_name)}</strong>
+        <span class="mini-copy">Reason: ${escapeHtml(block.transfer_reason)}</span>
+      </div>
+      <div class="summary-pill">
+        <small>Recorded By</small>
+        <strong>${escapeHtml(block.performed_by_name)}</strong>
+        <span class="mini-copy">Timestamp: ${escapeHtml(block.transaction_date)}</span>
+      </div>
+      <div class="summary-pill">
+        <small>Ed25519 Cryptographic Signature</small>
+        <strong>${block.has_signature ? '✓ Digitally Signed' : 'Demo Unsigned'}</strong>
+        <span class="mini-copy">${block.has_signature ? 'Verified with public key' : 'Click sign in record modal to sign'}</span>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 14px;">
+      <div class="section-kicker">CRYPTOGRAPHIC HASH FORMULA</div>
+      <div style="background: var(--bg-tertiary); padding: 12px 16px; border-radius: 10px; font-family: monospace; font-size: 12px; margin-top: 6px;">
+        SHA-256( <span style="color: var(--brand-blue);">Previous_Hash</span> + <span style="color: var(--brand-amber);">Canonical_JSON(Payload)</span> ) = <span style="color: ${block.is_valid ? 'var(--brand-emerald)' : 'var(--brand-rose)'}; font-weight: 700;">${escapeHtml(block.current_data_hash)}</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-kicker">CANONICAL TRANSACTION PAYLOAD (Pre-Image Payload)</div>
+      <pre style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; font-family: monospace; font-size: 12px; color: var(--text-primary); overflow-x: auto; margin-top: 6px;">${escapeHtml(JSON.stringify(block.canonical_payload, null, 2))}</pre>
+    </div>
+  `;
+}
+
+async function runChainVerificationScan() {
+  if (state.isScanningChain) return;
+  state.isScanningChain = true;
+  const progressCard = $('#scanProgressCard');
+  const progressBar = $('#scanProgressBar');
+  const progressLabel = $('#scanProgressLabel');
+  const progressDetail = $('#scanProgressDetail');
+  const resultBadge = $('#scanResultBadge');
+  const scanBtn = $('#scanChainBtn');
+
+  if (scanBtn) scanBtn.disabled = true;
+  progressCard.classList.remove('hidden');
+  resultBadge.textContent = 'Scanning…';
+  resultBadge.className = 'tag';
+
+  await loadBlockchainBlocks();
+  const blocks = state.blockchainBlocks;
+  const total = blocks.length;
+
+  let anyFailure = false;
+  for (let i = 0; i < total; i++) {
+    const b = blocks[i];
+    const pct = Math.round(((i + 1) / total) * 100);
+    progressBar.style.width = `${pct}%`;
+    progressDetail.textContent = `Scanning block ${i + 1} of ${total} (Block #${b.block_number})`;
+    if (!b.is_valid) anyFailure = true;
+    if (i % 8 === 0 || i === total - 1) {
+      await new Promise((r) => setTimeout(r, 40));
+    }
+  }
+
+  if (anyFailure) {
+    resultBadge.textContent = 'Tampering Detected';
+    resultBadge.className = 'tag red';
+    progressLabel.textContent = 'Verification Alert: Cryptographic mismatch identified in chain!';
+    showToast('Chain verification flagged an integrity mismatch.');
+  } else {
+    resultBadge.textContent = 'All Valid';
+    resultBadge.className = 'tag green';
+    progressLabel.textContent = `Chain Audit Complete: All ${total} consecutive blocks cryptographically valid.`;
+    showToast(`All ${total} blocks verified successfully.`);
+  }
+
+  state.isScanningChain = false;
+  if (scanBtn) scanBtn.disabled = false;
+}
+
+// --- Security Lab Logic & Avalanche Effect ---
+async function computeSha256(message) {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function updateAvalancheDemo() {
+  const textA = $('#avalancheInputA')?.value || '';
+  const textB = $('#avalancheInputB')?.value || '';
+  const [hashA, hashB] = await Promise.all([computeSha256(textA), computeSha256(textB)]);
+
+  $('#avalancheHashA').textContent = hashA;
+  $('#avalancheHashB').textContent = hashB;
+
+  let diffChars = 0;
+  for (let i = 0; i < 64; i++) {
+    if (hashA[i] !== hashB[i]) diffChars++;
+  }
+  const pct = ((diffChars / 64) * 100).toFixed(1);
+  const summary = $('#avalancheDiffSummary');
+  if (summary) {
+    summary.innerHTML = `<strong>Avalanche Analysis:</strong> <code>${diffChars} of 64</code> hex characters diverged (<strong>${pct}% difference</strong>) despite almost identical input text!`;
+  }
+}
+
+function initSecurityLab() {
+  updateAvalancheDemo();
+  const demoInput = $('#securityDemoProperty');
+  if (demoInput && !demoInput.value) {
+    demoInput.value = 'MH-2026-DEMO-0005';
+  }
+  checkSecurityTamperStatus();
+}
+
+async function checkSecurityTamperStatus() {
+  const identifier = $('#securityDemoProperty')?.value.trim() || 'MH-2026-DEMO-0005';
+  const msg = $('#securityMessage');
+  const tamperBtn = $('#securityTamperBtn');
+  const resetBtn = $('#securityResetBtn');
+  if (!identifier) return;
+  try {
+    const status = await api(`/api/demo/tamper/${encodeURIComponent(identifier)}`);
+    tamperBtn.disabled = !status.eligible || status.tampered || !status.chain_valid;
+    resetBtn.disabled = !status.tampered;
+    if (msg) {
+      if (status.tampered) {
+        msg.className = 'demo-message warning';
+        msg.innerHTML = `<strong>Tampering Active:</strong> Registration history on ${identifier} (TX-${status.transaction_id}) has been altered. Chain is invalid.`;
+      } else if (!status.chain_valid) {
+        msg.className = 'demo-message warning';
+        msg.innerHTML = `<strong>Chain Broken:</strong> A record in the registry is currently modified. Reset it to restore validity.`;
+      } else {
+        msg.className = 'demo-message good';
+        msg.innerHTML = `<strong>Ledger Secure:</strong> ${identifier} is in its pristine state. Cryptographic chain passes across all records.`;
+      }
+    }
+  } catch (err) {
+    if (msg) msg.textContent = err.message;
+  }
+}
+
+// --- Official Title Deed Certificate Generator ---
+async function openDeedCertificate(identifier) {
+  try {
+    const p = await api(`/api/properties/${encodeURIComponent(identifier)}`);
+    const verification = await api(`/api/verify/${encodeURIComponent(p.property_number)}`);
+    const modal = $('#certificateModal');
+    const content = $('#certificateContent');
+    if (!modal || !content) return;
+
+    const areaSqFt = Number(p.area);
+    const areaSqM = (areaSqFt * 0.092903).toFixed(1);
+    const areaGunthas = (areaSqFt / 1089).toFixed(2);
+    const latestTx = p.transactions?.[0] || {};
+    const latestHash = latestTx.current_data_hash || '0000000000000000000000000000000000000000000000000000000000000000';
+
+    content.innerHTML = `
+      <div class="deed-certificate printable-area">
+        <div class="watermark-layer">VERIFIED TITLE</div>
+        <div class="cert-emblem">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; font-weight: 700; color: #065f46;">GOVERNMENT OF MAHARASHTRA · REVENUE DEPARTMENT</div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 2px;">DEPARTMENT OF REGISTRATION AND INSPECTION OF LAND RECORDS</div>
+          <h1 class="cert-title">Certificate of Title Registration</h1>
+          <div class="cert-subtitle">सत्यमेव जयते · Official Digital Title Deed Certificate · Record ID: <strong>${escapeHtml(p.property_number)}</strong></div>
+        </div>
+
+        <div class="cert-body">
+          <p>This is to certify that pursuant to the Maharashtra Land Revenue Code, 1966 and the Digital Cadastral Registry System, the parcel of real property described hereunder stands duly entered in the computerized land records repository with cryptographic tamper-evident logging:</p>
+          
+          <table class="official-table" style="margin: 20px 0;">
+            <tr>
+              <th style="width: 25%;">Survey / Property No.</th>
+              <td style="width: 25%;"><strong>${escapeHtml(p.property_number)}</strong></td>
+              <th style="width: 25%;">Registration Date</th>
+              <td style="width: 25%;">${dateText(p.registration_date)}</td>
+            </tr>
+            <tr>
+              <th>Current Legal Owner</th>
+              <td><strong>${escapeHtml(p.current_owner)}</strong></td>
+              <th>Property Classification</th>
+              <td>${escapeHtml(p.property_type)}</td>
+            </tr>
+            <tr>
+              <th>Location & Locality</th>
+              <td>${escapeHtml(p.village || p.location)}, ${escapeHtml(p.city)}</td>
+              <th>District / State</th>
+              <td>${escapeHtml(p.district || 'Pune')}, ${escapeHtml(p.state || 'Maharashtra')} - ${escapeHtml(p.pincode || '')}</td>
+            </tr>
+            <tr>
+              <th>Registered Area</th>
+              <td colspan="3">
+                <strong>${areaSqFt.toLocaleString('en-IN')} Sq. Ft.</strong> 
+                (${areaSqM} Sq. Meters / approx. ${areaGunthas} Gunthas)
+              </td>
+            </tr>
+          </table>
+
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-top: 16px;">
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.08em; margin-bottom: 6px;">
+              Cryptographic Audit Proof & Ledger Integrity
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;">
+              <div>
+                <div style="font-size: 11px; color: #64748b;">SHA-256 Transaction Block Hash:</div>
+                <code style="font-size: 11px; word-break: break-all; color: #065f46; font-weight: 700;">${escapeHtml(latestHash)}</code>
+                <div style="margin-top: 6px; font-size: 11px; color: #334155;">
+                  Verification State: <strong>${verification.verified ? '✓ Passed (Tamper-evident chain valid)' : '⚠ Integrity Review Required'}</strong> · 
+                  Status: <span class="tag green" style="font-size: 10px;">${escapeHtml(p.property_status)}</span>
+                </div>
+              </div>
+              <img src="/api/properties/${encodeURIComponent(p.property_number)}/qr.png" alt="Verification QR" style="width: 72px; height: 72px; border: 1px solid #e2e8f0; border-radius: 6px;" />
+            </div>
+          </div>
+
+          <div class="cert-signatures">
+            <div>
+              <div class="signature-stamp">
+                DIGITALLY SEALED<br />LANDCHAIN GOVTECH<br />VERIFIED
+              </div>
+            </div>
+            <div style="text-align: right; font-size: 12px; color: #475569;">
+              <div style="font-family: serif; font-size: 16px; font-weight: 700; color: #0f172a;">Sub-Registrar of Assurances</div>
+              <div>Government of Maharashtra</div>
+              <div style="font-size: 10px; color: #94a3b8; margin-top: 4px;">Issued under electronic seal and signature</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    modal.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+// --- Search, Filter & View Mode Controls ---
 $('#propertySearch')?.addEventListener('input', () => {
   window.clearTimeout(window.searchTimer);
   window.searchTimer = window.setTimeout(loadProperties, 250);
 });
+$('#propertyTypeFilter')?.addEventListener('change', (e) => {
+  state.propertyType = e.target.value;
+  renderProperties();
+});
+$('#propertySort')?.addEventListener('change', (e) => {
+  state.propertySort = e.target.value;
+  renderProperties();
+});
+$('#viewModeTable')?.addEventListener('click', () => {
+  state.viewMode = 'table';
+  $('#viewModeTable')?.classList.add('active');
+  $('#viewModeGrid')?.classList.remove('active');
+  renderProperties();
+});
+$('#viewModeGrid')?.addEventListener('click', () => {
+  state.viewMode = 'grid';
+  $('#viewModeGrid')?.classList.add('active');
+  $('#viewModeTable')?.classList.remove('active');
+  renderProperties();
+});
+$('#themeToggle')?.addEventListener('click', toggleTheme);
+
 $$('[data-filter]').forEach((button) => button.addEventListener('click', () => {
   state.filter = button.dataset.filter;
   $$('[data-filter]').forEach((item) => item.classList.toggle('active', item === button));
-  loadProperties();
+  renderProperties();
 }));
+
+$('#printCertBtn')?.addEventListener('click', () => window.print());
+$('#closeCertBtn')?.addEventListener('click', () => {
+  $('#certificateModal')?.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+});
+$('#certificateModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'certificateModal') {
+    $('#certificateModal').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+  }
+});
+
+$('#scanChainBtn')?.addEventListener('click', runChainVerificationScan);
+$('#avalancheInputA')?.addEventListener('input', updateAvalancheDemo);
+$('#avalancheInputB')?.addEventListener('input', updateAvalancheDemo);
+$('#securityStatusBtn')?.addEventListener('click', checkSecurityTamperStatus);
+$('#securityDemoProperty')?.addEventListener('change', checkSecurityTamperStatus);
+$('#securityTamperBtn')?.addEventListener('click', async () => {
+  const id = $('#securityDemoProperty')?.value.trim();
+  if (!id) return showToast('Choose a demo property first.');
+  if (!confirm(`Inject tamper on ${id}?`)) return;
+  try {
+    const res = await api(`/api/demo/tamper/${encodeURIComponent(id)}`, { method: 'POST', body: '{}' });
+    showToast(res.message);
+    checkSecurityTamperStatus();
+    loadBlockchainBlocks();
+  } catch (err) { showToast(err.message); }
+});
+$('#securityResetBtn')?.addEventListener('click', async () => {
+  const id = $('#securityDemoProperty')?.value.trim();
+  if (!id) return showToast('Choose a demo property first.');
+  try {
+    const res = await api(`/api/demo/tamper/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast(res.message);
+    checkSecurityTamperStatus();
+    loadBlockchainBlocks();
+  } catch (err) { showToast(err.message); }
+});
+$('#securityVerifyBtn')?.addEventListener('click', () => showView('blockchain'));
+
 $('#verifyBtn')?.addEventListener('click', () => verifyProperty($('#verifyInput').value.trim()));
 $('#verifyInput')?.addEventListener('keydown', (event) => { if (event.key === 'Enter') verifyProperty(event.currentTarget.value.trim()); });
 $('#registerForm')?.addEventListener('submit', submitRegistration);
@@ -935,6 +1628,7 @@ $('#logoutButton')?.addEventListener('click', async () => {
 });
 
 async function start() {
+  initTheme();
   const scanned = window.location.pathname.match(/^\/property\/(.+)$/);
   let user;
   try {

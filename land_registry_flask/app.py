@@ -39,7 +39,7 @@ def roles_required(*allowed_roles):
 @app.before_request
 def enforce_login_and_csrf():
     path = request.path
-    public_paths = {"/login", "/register", "/api/auth/login", "/api/auth/register", "/api/auth/me", "/api/auth/logout", "/health"}
+    public_paths = {"/login", "/register", "/api/auth/login", "/api/auth/register", "/api/auth/me", "/api/auth/logout", "/health", "/api/blockchain/blocks"}
     public_qr_page = path.startswith("/property/") and request.method == "GET"
     public_verify_api = path.startswith("/api/verify/") and request.method == "GET"
     public_property_detail = (path.startswith("/api/properties/") and
@@ -1242,6 +1242,97 @@ def save_property_boundary(identifier):
     except Error as exc:
         if conn:
             conn.rollback()
+        return db_error(exc)
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
+@app.get("/api/blockchain/blocks")
+def get_blockchain_blocks():
+    conn = cursor = None
+    try:
+        conn = get_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT t.transaction_id, t.property_id, p.property_number, p.property_type, p.area, p.city, p.location,
+                   t.transaction_type, t.transaction_date, t.performed_by, u.full_name AS performed_by_name,
+                   t.previous_data_hash, t.current_data_hash, t.transaction_status,
+                   h.previous_owner_id, prev_u.full_name AS previous_owner_name,
+                   h.new_owner_id, new_u.full_name AS new_owner_name,
+                   h.transfer_reason,
+                   (SELECT COUNT(*) FROM DIGITAL_SIGNATURES s WHERE s.transaction_id = t.transaction_id) AS signature_count
+            FROM TRANSACTIONS t
+            LEFT JOIN PROPERTY p ON p.property_id = t.property_id
+            LEFT JOIN OWNERSHIP_HISTORY h ON h.transaction_id = t.transaction_id
+            LEFT JOIN USERS u ON u.user_id = t.performed_by
+            LEFT JOIN USERS prev_u ON prev_u.user_id = h.previous_owner_id
+            LEFT JOIN USERS new_u ON new_u.user_id = h.new_owner_id
+            ORDER BY t.transaction_id ASC
+        """)
+        rows = cursor.fetchall()
+
+        expected_prev = GENESIS_HASH
+        blocks = []
+        for r in rows:
+            payload_row = {
+                "transaction_id": r["transaction_id"],
+                "property_id": r["property_id"],
+                "transaction_type": r["transaction_type"],
+                "transaction_date": r["transaction_date"],
+                "performed_by": r["performed_by"],
+                "transaction_status": r["transaction_status"],
+                "previous_owner_id": r["previous_owner_id"],
+                "new_owner_id": r["new_owner_id"],
+                "transfer_reason": r["transfer_reason"],
+            }
+            computed_payload = build_payload(payload_row)
+            expected_current = hash_transaction(expected_prev, computed_payload)
+
+            actual_prev = r["previous_data_hash"] or ""
+            actual_curr = r["current_data_hash"] or ""
+
+            link_valid = (actual_prev == expected_prev)
+            hash_valid = (actual_curr == expected_current)
+            is_valid = link_valid and hash_valid
+
+            blocks.append({
+                "block_number": r["transaction_id"],
+                "transaction_id": r["transaction_id"],
+                "property_id": r["property_id"],
+                "property_number": r["property_number"] or f"PROP-{r['property_id']}",
+                "property_type": r["property_type"],
+                "city": r["city"],
+                "location": r["location"],
+                "area": float(r["area"]) if r["area"] is not None else None,
+                "transaction_type": r["transaction_type"],
+                "transaction_date": r["transaction_date"].isoformat(sep=" ") if r["transaction_date"] else None,
+                "performed_by_name": r["performed_by_name"] or "Registry Official",
+                "previous_data_hash": actual_prev,
+                "current_data_hash": actual_curr,
+                "expected_current_hash": expected_current,
+                "transaction_status": r["transaction_status"],
+                "previous_owner_name": r["previous_owner_name"] or ("Initial Registration" if r["transaction_type"] == "Registration" else "—"),
+                "new_owner_name": r["new_owner_name"] or "—",
+                "transfer_reason": r["transfer_reason"] or "—",
+                "has_signature": bool(r["signature_count"] and r["signature_count"] > 0),
+                "is_valid": is_valid,
+                "link_valid": link_valid,
+                "hash_valid": hash_valid,
+                "canonical_payload": computed_payload,
+            })
+            expected_prev = actual_curr
+
+        return jsonify({
+            "blocks": blocks,
+            "total_blocks": len(blocks),
+            "valid_chain": all(b["is_valid"] for b in blocks),
+            "genesis_hash": GENESIS_HASH,
+            "latest_hash": blocks[-1]["current_data_hash"] if blocks else GENESIS_HASH,
+        })
+    except Error as exc:
         return db_error(exc)
     finally:
         if cursor:
