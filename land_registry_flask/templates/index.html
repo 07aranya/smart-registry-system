@@ -3,101 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LandChain Registry — Sovereign Cadastre & Cryptographic Land Records</title>
-  <meta name="description" content="Blockchain-anchored digital cadastre, 7/12 computerized extracts, and two-person mutation workflow." />
+  <title>LandChain — Digital Land Registry & Cadastre</title>
+  <meta name="description" content="Cryptographically notarized land records and verified ownership mutations." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='ux.css') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='workflow.css') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='modern.css') }}?v=3" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=5" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='ux.css') }}?v=5" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='workflow.css') }}?v=5" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='modern.css') }}?v=5" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
   <div class="app-shell">
+    <!-- Minimal, Calm Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-crest" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </div>
         <div class="brand-details">
-          <div class="brand-name">LandChain <span class="brand-sub-badge">Cadastre</span></div>
-          <div class="brand-sub">Maharashtra Land Records</div>
+          <div class="brand-name">LandChain</div>
+          <div class="brand-sub">Cadastral Registry</div>
         </div>
       </div>
 
       <nav class="nav-section" aria-label="Main navigation">
-        <div class="nav-group-label">CADASTRE OPERATIONS</div>
         <button class="nav-item active" data-view="dashboard" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-          <span>Command Center</span>
+          <span>Overview</span>
         </button>
         <button class="nav-item" data-view="properties" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
-          <span>Land Parcels & Deeds</span>
+          <span>Properties</span>
         </button>
         <button class="nav-item" data-view="transfers" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
-          <span>Ownership Transfers</span>
+          <span>Transfers</span>
           <span class="nav-badge" id="navTransferBadge">0</span>
         </button>
         <button class="nav-item" data-view="map" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-          <span>Cadastral GIS Map</span>
+          <span>GIS Map</span>
         </button>
-        <button class="nav-item" data-view="extracts" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/><line x1="10" x2="10" y1="9" y2="9"/></svg>
-          <span>7/12 Computerized Extracts</span>
-        </button>
-
-        <div class="nav-group-label">TRUST & CRYPTOGRAPHY</div>
         <button class="nav-item" data-view="verification" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>Deed Notary & QR Verify</span>
+          <span>Verify Record</span>
         </button>
         <button class="nav-item" data-view="blockchain" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="2" y="2" rx="2"/><rect width="8" height="8" x="14" y="2" rx="2"/><rect width="8" height="8" x="8" y="14" rx="2"/><line x1="6" x2="18" y1="10" y2="10"/><line x1="12" x2="12" y1="10" y2="14"/></svg>
-          <span>Blockchain Explorer</span>
-        </button>
-        <button class="nav-item" data-view="analysis" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
-          <span>AI Mutation & Deed Audit</span>
+          <span>Block Explorer</span>
         </button>
         <button class="nav-item" data-view="security" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
-          <span>Tamper & Auto-Heal Lab</span>
+          <span>Tamper Lab</span>
         </button>
-
-        <div class="nav-group-label" id="govNavGroup">GOVERNANCE & ADMIN</div>
-        <button class="nav-item" id="registerNav" data-view="register" type="button">
+        <button class="nav-item hidden" id="registerNav" data-view="register" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
-          <span>Register New Parcel</span>
+          <span>Register Land</span>
         </button>
         <button class="nav-item hidden" id="accountRequestsNav" data-view="accountRequests" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
           <span>Account Approvals</span>
           <span class="nav-badge" id="navAccountBadge">0</span>
         </button>
+        
+        <!-- Auxiliary Views Accessible via URLs/Buttons -->
+        <button class="nav-item hidden" data-view="extracts" type="button"><span>7/12 Extracts</span></button>
+        <button class="nav-item hidden" data-view="analysis" type="button"><span>AI Audit</span></button>
       </nav>
 
-      <div class="sidebar-card">
-        <div class="mini-label">Sovereign Registry Status</div>
-        <div class="status-line" id="dbHealth"><span class="pulse"></span> Connected to MySQL</div>
-        <div class="mini-copy">Pune Cadastral Zone · Maharashtra</div>
+      <div class="sidebar-status-pill">
+        <span class="status-dot"></span>
+        <span id="dbHealth">Connected to MySQL</span>
       </div>
 
       <div class="sidebar-footer">
         <div class="profile-card">
           <div class="avatar" id="profileAvatar">LC</div>
           <div class="profile-meta">
-            <div class="profile-name" id="profileName">Registry user</div>
+            <div class="profile-name" id="profileName">Registry User</div>
             <div class="profile-role-badge" id="profileRole">Role</div>
           </div>
         </div>
         <div class="sidebar-footer-actions">
-          <button class="role-switch-btn" id="openRoleSwitchBtn" type="button" onclick="document.getElementById('roleSwitcherModal').classList.remove('hidden');document.body.classList.add('modal-open');" title="Quick switch demo role persona">
-            <span>⇄ Switch Persona</span>
+          <button class="role-switch-btn" id="openRoleSwitchBtn" type="button" onclick="document.getElementById('roleSwitcherModal').classList.remove('hidden');document.body.classList.add('modal-open');" title="Switch demo persona">
+            <span>⇄ Persona</span>
           </button>
           <button class="signout-btn" id="logoutButton" type="button">Sign out</button>
         </div>
@@ -105,18 +96,18 @@
     </aside>
 
     <main class="main-content">
+      <!-- Clean Topbar Header -->
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar" type="button">☰</button>
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation" type="button">☰</button>
         <div class="topbar-context">
-          <div class="eyebrow">Government of Maharashtra · Department of Land Records</div>
-          <h1 id="pageTitle">Command Center</h1>
+          <h1 id="pageTitle">Overview</h1>
         </div>
         
-        <!-- Global Omnibox Search -->
+        <!-- Calm Omnibox Search -->
         <div class="omnibox-container">
           <div class="omnibox-input-wrap">
-            <svg class="omnibox-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="globalOmnibox" type="search" placeholder="Quick search survey #, property (e.g. P001), owner, hash..." autocomplete="off" />
+            <svg class="omnibox-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="globalOmnibox" type="search" placeholder="Search property ID (P001), owner, survey #..." autocomplete="off" />
             <kbd class="omnibox-kbd">Ctrl K</kbd>
           </div>
           <div class="omnibox-dropdown hidden" id="omniboxDropdown">
@@ -125,196 +116,120 @@
         </div>
 
         <div class="topbar-actions">
-          <div class="network-pill" title="Cryptographically linked ledger">
-            <span class="pulse green"></span> <span id="topbarLedgerStatus">SHA-256 Chained</span>
+          <div class="network-pill" title="Cryptographically anchored">
+            <span class="pulse green"></span> <span id="topbarLedgerStatus">SHA-256 Valid</span>
           </div>
-          <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
-            <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-            <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle theme">
+            <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </button>
-          <button class="primary-btn" id="newTransferBtn" type="button">+ New transfer</button>
+          <button class="primary-btn" id="newTransferBtn" type="button">+ New Transfer</button>
         </div>
       </header>
 
-      <!-- VIEW: Command Center (Dashboard) -->
+      <!-- VIEW: Overview (Dashboard) - Clean, Uncluttered, Executive -->
       <section class="view active" id="dashboardView">
         
-        <!-- Sovereign Cadastre Hero Banner -->
-        <div class="cadastre-hero-banner">
-          <div class="cadastre-identity">
-            <span class="seal-pill">महाराष्ट्र शासन · MAHARASHTRA LAND CADASTRE · भू-अभिलेख</span>
-            <h2>Digital Cadastre & Cryptographic Land Registry</h2>
-            <p>Computerized 7/12 extracts, blockchain-anchored ownership mutations, and two-person cryptographic review.</p>
-          </div>
-          <div class="cadastre-quick-nav">
-            <button class="action-card-btn" data-jump="properties" type="button">
-              <span class="ac-icon">📂</span>
-              <span class="ac-title">Search Parcels</span>
-              <span class="ac-sub">10 Registered Plots</span>
-            </button>
-            <button class="action-card-btn" data-jump="transfers" type="button">
-              <span class="ac-icon">🔄</span>
-              <span class="ac-title">Ownership Transfers</span>
-              <span class="ac-sub" id="heroPendingCount">2 Pending Review</span>
-            </button>
-            <button class="action-card-btn" data-jump="verification" type="button">
-              <span class="ac-icon">🛡️</span>
-              <span class="ac-title">Deed Notary & QR</span>
-              <span class="ac-sub">SHA-256 Proofs</span>
-            </button>
-            <button class="action-card-btn" data-jump="blockchain" type="button">
-              <span class="ac-icon">⛓️</span>
-              <span class="ac-title">Block Explorer</span>
-              <span class="ac-sub">Height #15 Verified</span>
-            </button>
+        <!-- Welcome Line -->
+        <div class="welcome-header">
+          <div>
+            <h2>Pune Cadastral Registry</h2>
+            <p class="welcome-subtitle">Digital Land Records Division · Tamper-Evident SHA-256 Title Ledger</p>
           </div>
         </div>
 
-        <!-- Role-Aware Priority Action Deck -->
-        <div class="priority-action-deck" id="priorityActionDeck">
+        <!-- Priority Action Alert (Shown only when pending items exist) -->
+        <div class="priority-action-deck hidden" id="priorityActionDeck">
           <div class="deck-icon">⚡</div>
           <div class="deck-content">
-            <div class="deck-tag" id="deckTag">OPERATIONAL STATUS</div>
-            <h4 id="deckTitle">Welcome to LandChain Registry</h4>
-            <p id="deckDesc">Checking pending mutations and approvals...</p>
+            <div class="deck-tag" id="deckTag">ACTION REQUIRED</div>
+            <h4 id="deckTitle">Pending Review Items</h4>
+            <p id="deckDesc">Transfer mutations are awaiting your independent review.</p>
           </div>
           <div class="deck-actions" id="deckActions">
-            <button class="primary-btn sm" id="deckActionBtn" type="button" data-jump="transfers">Review Transfers →</button>
+            <button class="primary-btn sm" id="deckActionBtn" type="button" data-jump="transfers">Review Queue →</button>
           </div>
         </div>
 
-        <!-- High-Precision Metric Bar -->
+        <!-- Clean 4-Card Metric Grid -->
         <div class="stat-grid">
           <article class="stat-card">
-            <div class="stat-icon blue">▤</div>
-            <div><span>Total Land Parcels</span><strong id="statProperties">—</strong><small>Pune & Pimpri Cadastre</small></div>
+            <span class="stat-label">Registered Properties</span>
+            <strong id="statProperties">—</strong>
+            <small>Pune & Pimpri</small>
           </article>
           <article class="stat-card">
-            <div class="stat-icon green">✓</div>
-            <div><span>Verified Deeds</span><strong id="statDocuments">—</strong><small>SHA-256 Validated</small></div>
+            <span class="stat-label">Verified Deeds</span>
+            <strong id="statDocuments">—</strong>
+            <small>SHA-256 Checked</small>
           </article>
           <article class="stat-card">
-            <div class="stat-icon amber">↔</div>
-            <div><span>Ownership Mutations</span><strong id="statTransfers">—</strong><small>Two-Person Signed</small></div>
+            <span class="stat-label">Ownership Transfers</span>
+            <strong id="statTransfers">—</strong>
+            <small>Two-Person Signed</small>
           </article>
           <article class="stat-card">
-            <div class="stat-icon purple">⌁</div>
-            <div><span>QR Verification Tags</span><strong id="statQrs">—</strong><small>Live Notary QRs</small></div>
+            <span class="stat-label">Digital QR Records</span>
+            <strong id="statQrs">—</strong>
+            <small>Live Notary QRs</small>
           </article>
         </div>
 
-        <!-- Showcase Launchpad: Most Important Demonstration Records -->
-        <div class="panel launchpad-panel">
-          <div class="panel-heading">
-            <div>
-              <div class="section-kicker">DEMONSTRATION LAUNCHPAD</div>
-              <h3>Primary Cadastre Parcels & Demonstrations</h3>
-            </div>
-            <div class="mini-copy">1-click direct access to official deeds, extracts, and integrity tests</div>
-          </div>
-          <div class="launchpad-grid">
-            <div class="launch-card">
-              <div class="lc-badge">P001 · Residential Flat</div>
-              <h4>Model Colony, Pune</h4>
-              <p>1,250 sq.ft · Owner: Amit Deshmukh</p>
-              <div class="lc-actions">
-                <button class="outline-btn xs" data-action="cert" data-prop="P001" type="button">Title Deed</button>
-                <button class="outline-btn xs" data-action="extract" data-prop="P001" type="button">7/12 Extract</button>
-                <button class="ghost-btn xs" data-action="verify" data-prop="P001" type="button">Verify →</button>
-              </div>
-            </div>
-            <div class="launch-card">
-              <div class="lc-badge">P004 · Agricultural Land</div>
-              <h4>Survey 42/1, Haveli</h4>
-              <p>4,200 sq.ft · Owner: Sneha Kulkarni</p>
-              <div class="lc-actions">
-                <button class="outline-btn xs" data-action="cert" data-prop="P004" type="button">Title Deed</button>
-                <button class="outline-btn xs" data-action="extract" data-prop="P004" type="button">7/12 Extract</button>
-                <button class="ghost-btn xs" data-action="map" data-prop="P004" type="button">GIS Map →</button>
-              </div>
-            </div>
-            <div class="launch-card">
-              <div class="lc-badge">P006 · Commercial Shop</div>
-              <h4>Shop 12, Baner, Pune</h4>
-              <p>850 sq.ft · Owner: Ananya Joshi</p>
-              <div class="lc-actions">
-                <button class="outline-btn xs" data-action="cert" data-prop="P006" type="button">Title Deed</button>
-                <button class="outline-btn xs" data-action="extract" data-prop="P006" type="button">7/12 Extract</button>
-                <button class="ghost-btn xs" data-action="transfer" data-prop="P006" type="button">Transfer →</button>
-              </div>
-            </div>
-            <div class="launch-card highlight-tamper">
-              <div class="lc-badge red">DEMO-0001 · Tamper Parcel</div>
-              <h4>Kothrud Demo Parcel</h4>
-              <p>1,500 sq.ft · Ready for Integrity Test</p>
-              <div class="lc-actions">
-                <button class="primary-btn xs" data-action="security" data-prop="MH-2026-DEMO-0001" type="button">Tamper Lab →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Controlled Tamper Walkthrough Guide (Registrar/Admin only) -->
-        <section class="demo-guide panel" id="demoGuideSection" aria-labelledby="demoGuideTitle">
-          <div class="demo-guide-copy">
-            <div class="section-kicker">DBMS PROJECT PRESENTATION WALKTHROUGH</div>
-            <h3 id="demoGuideTitle">Demonstrate Cryptographic Tamper-Detection & Recovery</h3>
-            <p>Use a dedicated demo record to compare an untampered chain, an unauthorized database modification, and the auto-restored state.</p>
-          </div>
-          <ol class="demo-steps">
-            <li><span>1</span><div><strong>Choose demo property</strong><small>Select a property beginning with <code>DEMO-</code> or <code>MH-2026-DEMO-</code>.</small></div></li>
-            <li><span>2</span><div><strong>Show intact chain</strong><small>Block Explorer and AI review verify all SHA-256 hash links match.</small></div></li>
-            <li><span>3</span><div><strong>Trigger controlled tamper</strong><small>Directly alters registration history text in MySQL without updating hashes.</small></div></li>
-            <li><span>4</span><div><strong>Observe automatic detection</strong><small>System detects broken hash link; AI review flags tamper and blocks transfers.</small></div></li>
-            <li><span>5</span><div><strong>Reset & auto-heal</strong><small>Restores original record and re-validates the cryptographic blockchain ledger.</small></div></li>
-          </ol>
-          <div class="demo-controls">
-            <label for="demoPropertyInput">Select demo property</label>
-            <div class="demo-control-row">
-              <input id="demoPropertyInput" list="propertyOptions" autocomplete="off" placeholder="MH-2026-DEMO-0001" />
-              <button class="outline-btn" id="demoStatusBtn" type="button">Check status</button>
-            </div>
-            <div class="demo-control-row">
-              <button class="primary-btn" id="demoTamperBtn" type="button" disabled>Trigger demo tampering</button>
-              <button class="outline-btn" id="demoResetBtn" type="button" disabled>Reset demo record</button>
-              <button class="text-btn" id="demoAnalyzeBtn" type="button">Analyze result</button>
-            </div>
-            <div id="demoMessage" class="demo-message" role="status" aria-live="polite">Choose a dedicated demo-prefixed property. This demonstration intentionally alters one registration-history field and can restore it.</div>
-          </div>
-        </section>
-
-        <!-- Lower Dashboard Section: Live Activity & Spotlight Parcel -->
-        <div class="section-grid">
+        <!-- Balanced 2-Column Workstation: Activity & Spotlight Record -->
+        <div class="section-grid dashboard-columns">
+          
+          <!-- Column 1: Recent Activity Stream -->
           <section class="panel">
             <div class="panel-heading">
-              <div><div class="section-kicker">CRYPTOGRAPHIC AUDIT STREAM</div><h3>Latest Blockchain Events</h3></div>
+              <div>
+                <span class="sub-label">Audit Trail</span>
+                <h3>Recent Activity</h3>
+              </div>
               <button class="text-btn" data-jump="blockchain" type="button">Block Explorer →</button>
             </div>
             <div class="activity-list" id="activityList"></div>
-            <div class="hash-box" style="margin: 16px 20px 20px;">
-              <span>Latest Sealed Block Hash</span>
+            <div class="latest-block-footer">
+              <span class="mini-tag">Latest Block Hash</span>
               <code id="latestHash">Loading live hash…</code>
             </div>
           </section>
 
+          <!-- Column 2: Spotlight Property / Quick Lookup -->
           <section class="panel spotlight-panel">
             <div class="panel-heading">
-              <div><div class="section-kicker">SPOTLIGHT NOTARY RECORD</div><h3 id="featuredTitle">Loading…</h3></div>
-              <span class="tag green" id="featuredStatus">—</span>
+              <div>
+                <span class="sub-label">Sample Record</span>
+                <h3 id="featuredTitle">P001 · Residential Flat</h3>
+              </div>
+              <span class="tag green" id="featuredStatus">Registered</span>
             </div>
-            <div class="spotlight-owner">
-              <div class="owner-avatar">PP</div>
-              <div><span>Current owner</span><strong id="featuredOwner">—</strong><small id="featuredPlace">—</small></div>
-            </div>
-            <div class="detail-pairs">
-              <div><span>Property ID</span><strong id="featuredNumber">—</strong></div>
-              <div><span>Registration</span><strong id="featuredDate">—</strong></div>
-              <div><span>Document</span><strong id="featuredDoc">—</strong></div>
-              <div><span>Integrity</span><strong class="verified-text" id="featuredIntegrity">Checking</strong></div>
-            </div>
-            <div class="spotlight-actions">
-              <button class="primary-btn full" data-property="P001" type="button">View Complete Cadastre Record</button>
-              <button class="outline-btn full" data-action="cert" data-prop="P001" type="button" style="margin-top: 8px;">Print Official Title Deed</button>
+            
+            <div class="spotlight-body">
+              <div class="spotlight-owner-card">
+                <div class="owner-avatar" id="featuredAvatar">AD</div>
+                <div class="owner-meta">
+                  <span class="muted-text">Current Registered Owner</span>
+                  <strong id="featuredOwner">Amit Deshmukh</strong>
+                  <small id="featuredPlace">Model Colony, Pune · 1,250 sq.ft</small>
+                </div>
+              </div>
+
+              <div class="detail-pairs compact-details">
+                <div><span>Property ID</span><strong id="featuredNumber">P001</strong></div>
+                <div><span>Registration</span><strong id="featuredDate">—</strong></div>
+                <div><span>Document</span><strong id="featuredDoc">Sale Deed</strong></div>
+                <div><span>Integrity</span><strong class="verified-text" id="featuredIntegrity">✓ Verified</strong></div>
+              </div>
+
+              <div class="spotlight-qr-row">
+                <div class="qr-thumbnail">
+                  <img id="spotlightQr" alt="Property QR seal" />
+                </div>
+                <div class="spotlight-actions">
+                  <button class="primary-btn sm full" data-property="P001" type="button">Inspect Property</button>
+                  <button class="outline-btn sm full" data-action="cert" data-prop="P001" type="button">Official Title Deed</button>
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -324,9 +239,8 @@
       <section class="view" id="propertiesView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">CADASTRAL DIRECTORY</div>
-            <h2>Land Parcel Directory & Title Deeds</h2>
-            <p>Browse synchronized Maharashtra land records with multi-facet filters, instant card search, and data table layouts.</p>
+            <h2>Property Directory & Deeds</h2>
+            <p>Browse synchronized Maharashtra land records with multi-facet filters and card/table layouts.</p>
           </div>
           <div class="toolbar-controls">
             <div class="search-wrap">
@@ -348,10 +262,10 @@
             </select>
             <div class="view-mode-toggle" aria-label="View mode toggle">
               <button class="view-mode-btn" id="viewModeTable" type="button" title="Table View" aria-label="Table View">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
               </button>
               <button class="view-mode-btn active" id="viewModeGrid" type="button" title="Cards View" aria-label="Cards View">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
               </button>
             </div>
           </div>
@@ -383,7 +297,7 @@
           <section class="verify-hero panel">
             <div class="section-kicker">PUBLIC NOTARY & AUDIT</div>
             <h2>Verify Deed & Cryptographic Hash</h2>
-            <p>Enter any property number, QR payload, or SHA-256 hash to inspect legal ownership, document notarization, and blockchain linkage.</p>
+            <p>Enter any property number, QR payload, or SHA-256 hash to inspect legal ownership and blockchain linkage.</p>
             <div class="verify-input">
               <span>⌕</span>
               <input id="verifyInput" type="text" list="propertyOptions" autocomplete="off" placeholder="Type or choose a property number (e.g. P001)" />
@@ -413,43 +327,23 @@
       <section class="view" id="transfersView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">TWO-PERSON INTEGRITY PROTOCOL</div>
             <h2>Ownership Transfer Mutations</h2>
-            <p>In accordance with cadastre regulations, submitting a transfer request does not alter title ownership until independently approved by an authorized reviewer.</p>
+            <p>Submitting a transfer request queues it for independent review. An authorized reviewer must approve it before ownership updates.</p>
           </div>
-          <button class="primary-btn" id="newTransferBtn2" type="button">+ Request Transfer Mutation</button>
-        </div>
-
-        <!-- 3-Step Process Visualizer -->
-        <div class="transfer-stepper-panel">
-          <div class="step-node active">
-            <span class="step-num">1</span>
-            <div><strong>Filing Mutation</strong><small>Registrar submits reason & deed ref</small></div>
-          </div>
-          <div class="step-arrow">→</div>
-          <div class="step-node active">
-            <span class="step-num">2</span>
-            <div><strong>Two-Person Review</strong><small>Independent Approver accepts or rejects</small></div>
-          </div>
-          <div class="step-arrow">→</div>
-          <div class="step-node">
-            <span class="step-num">3</span>
-            <div><strong>Blockchain Settlement</strong><small>New block hashed & sealed on-chain</small></div>
-          </div>
+          <button class="primary-btn" id="newTransferBtn2" type="button">+ Request Transfer</button>
         </div>
 
         <section class="transfer-workflow panel" id="transferRequestSection">
           <div class="workflow-heading">
             <div>
-              <div class="section-kicker">STEP 1 · PREPARE MUTATION</div>
               <h3>Initiate Ownership Transfer</h3>
-              <p>Provide the valid rationale and registered deed reference. Both parties and cadastral identifiers will be audited.</p>
+              <p>Provide the valid legal reason and registered deed reference.</p>
             </div>
           </div>
           <div id="transferIntegrity" class="transfer-integrity" role="status" aria-live="polite">Choose a property to check registry-wide chain integrity.</div>
           <form class="form-grid transfer-form" id="transferForm">
             <label>Property Parcel<select id="transferProperty" required></select><small>Current registered owner and parcel details are fetched live.</small></label>
-            <label>Proposed New Owner<select id="transferOwner" required></select><small>Must be an authenticated citizen/owner registered in the cadastre.</small></label>
+            <label>Proposed New Owner<select id="transferOwner" required></select><small>Must be an authenticated user in the cadastre.</small></label>
             <label class="wide-field">Reason for Mutation / Transfer<textarea id="transferReason" minlength="12" maxlength="255" required placeholder="Explain legal basis (e.g. Registered Sale Deed No. 4521/2026 executed at Haveli Sub-Registrar)."></textarea><small>Minimum 12 characters required for legal audit trail.</small></label>
             <label class="wide-field">Supporting Document / Deed Reference<input id="transferDocumentReference" maxlength="120" required placeholder="e.g. MH-PUN-SALE-DEED-2026-0982" /><small>Official deed registration reference code.</small></label>
             <label class="attestation wide-field"><input id="transferAcknowledgement" type="checkbox" required /><span>I confirm all parcel identifiers and legal instruments have been validated. Ownership remains unchanged until an independent Approver accepts this request.</span></label>
@@ -461,7 +355,6 @@
         <section class="transfer-workflow panel" id="approvalQueueSection">
           <div class="workflow-heading">
             <div>
-              <div class="section-kicker">STEP 2 · INDEPENDENT REVIEW</div>
               <h3 id="transferQueueTitle">Requests Awaiting Your Decision</h3>
               <p id="transferQueueHelp">Inspect the parcel, ownership transition, legal reason, and supporting reference. Requesters cannot approve their own requests.</p>
             </div>
@@ -473,8 +366,7 @@
         <section class="transfer-workflow panel">
           <div class="workflow-heading">
             <div>
-              <div class="section-kicker">COMPLETED CADASTRE CHANGES</div>
-              <h3>Certified Ownership Mutation History</h3>
+              <h3>Completed Ownership Mutation History</h3>
               <p>Permanently recorded transfers anchored to the cryptographic transaction log.</p>
             </div>
           </div>
@@ -486,9 +378,8 @@
       <section class="view" id="registerView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">CADASTRAL ENROLLMENT</div>
             <h2>Register New Land Parcel</h2>
-            <p>Creates the property, initial ownership record, audit transaction, deed reference, and QR code atomically in a single MySQL transaction.</p>
+            <p>Creates the property, initial ownership record, audit transaction, deed reference, and QR code atomically.</p>
           </div>
         </div>
         <form class="panel form-grid" id="registerForm">
@@ -508,25 +399,25 @@
           <div class="plot-picker">
             <div>
               <strong>Plot the Cadastral Boundary</strong>
-              <small>Click on the satellite map to outline parcel boundary corners in order. Finish outline to link GPS geometry.</small>
+              <small>Click on the satellite map to outline parcel boundary corners in order.</small>
             </div>
             <div class="plot-actions">
               <button id="startRegistrationPlot" class="outline-btn" type="button">Start Drawing</button>
               <button id="finishRegistrationPlot" class="outline-btn" type="button">Finish Outline</button>
               <button id="undoRegistrationPoint" class="outline-btn" type="button">Undo Point</button>
               <button id="clearRegistrationPlot" class="outline-btn" type="button">Clear Outline</button>
-              <button id="registrationMyLocation" class="outline-btn" type="button">Use GPS Location</button>
+              <button id="registrationMyLocation" class="outline-btn" type="button">Use GPS</button>
             </div>
             <div id="registrationMap" class="plot-map"></div>
-            <div id="registrationMapMessage" class="form-message" aria-live="polite">Draw a boundary to use its center as the marker, or enter coordinates above.</div>
+            <div id="registrationMapMessage" class="form-message" aria-live="polite">Draw a boundary to use its center as the marker.</div>
             <input id="registerBoundary" name="boundary_geojson" type="hidden" />
           </div>
-          <label>Document / Deed Reference<input name="document_number" placeholder="MH-2026-DOC-001" /><small>Leave empty for auto-generated reference number.</small></label>
+          <label>Document / Deed Reference<input name="document_number" placeholder="MH-2026-DOC-001" /></label>
           <div class="session-actor">
             <strong>Authenticated Registrar Sign-Off</strong>
             <span id="registrationActor">Your credentials will be permanently bound into the transaction payload.</span>
           </div>
-          <button class="primary-btn" type="submit">Register Parcel & Generate Cryptographic Stamp</button>
+          <button class="primary-btn" type="submit">Register Parcel & Generate QR</button>
           <div id="registerMessage" class="form-message" aria-live="polite"></div>
         </form>
       </section>
@@ -535,21 +426,20 @@
       <section class="view" id="mapView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">SPATIAL CADASTRE</div>
             <h2>Cadastral GIS & Satellite Map</h2>
-            <p>Geospatial boundary polygons and property pins across Pune and Maharashtra with boundary editing capabilities.</p>
+            <p>Geospatial boundary polygons and property pins across Pune and Maharashtra.</p>
           </div>
         </div>
         <div class="panel map-editor-toolbar" id="mapEditorToolbar">
           <label>Select Property<select id="boundaryProperty"></select></label>
           <div class="plot-actions">
-            <button id="locateBoundaryProperty" class="outline-btn" type="button">Locate Property</button>
-            <button id="startExistingPlot" class="outline-btn" type="button">Draw / Replace Boundary</button>
+            <button id="locateBoundaryProperty" class="outline-btn" type="button">Locate</button>
+            <button id="startExistingPlot" class="outline-btn" type="button">Draw Boundary</button>
             <button id="finishExistingPlot" class="outline-btn" type="button">Finish Outline</button>
-            <button id="undoExistingPoint" class="outline-btn" type="button">Undo Point</button>
-            <button id="clearExistingPlot" class="outline-btn" type="button">Clear Draft</button>
+            <button id="undoExistingPoint" class="outline-btn" type="button">Undo</button>
+            <button id="clearExistingPlot" class="outline-btn" type="button">Clear</button>
             <button id="existingMyLocation" class="outline-btn" type="button">My Location</button>
-            <button id="saveExistingPlot" class="primary-btn" type="button">Save Boundary to Database</button>
+            <button id="saveExistingPlot" class="primary-btn" type="button">Save Boundary</button>
           </div>
           <div id="existingMapMessage" class="form-message" aria-live="polite">Choose a record to locate it. Draw a new outline to add or replace its saved boundary.</div>
         </div>
@@ -561,15 +451,14 @@
       <section class="view" id="extractsView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">MAHARASHTRA LAND RECORDS (GAON NAMUNA 7/12)</div>
-            <h2>7/12 Computerized Extract Comparison</h2>
-            <p>Authentic reproduction of the traditional Maharashtra Village Form VII-XII Land Record, comparing registry state with simulated government extracts.</p>
+            <h2>7/12 Computerized Extracts</h2>
+            <p>Authentic Maharashtra Village Form VII-XII Land Record reproduction.</p>
           </div>
         </div>
         <div class="panel tool-panel">
           <div class="verify-input">
-            <input id="extractInput" list="propertyOptions" autocomplete="off" placeholder="Type or choose a property number (e.g. P001)" />
-            <button class="primary-btn" id="extractBtn" type="button">Generate 7/12 Extract</button>
+            <input id="extractInput" list="propertyOptions" autocomplete="off" placeholder="Type property number (e.g. P001)" />
+            <button class="primary-btn" id="extractBtn" type="button">Generate Extract</button>
           </div>
           <div id="extractResult" class="extract-result hidden" aria-live="polite"></div>
         </div>
@@ -579,15 +468,14 @@
       <section class="view" id="analysisView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">AUTOMATED INTEGRITY AUDITING</div>
             <h2>AI-Assisted Mutation & Deed Audit</h2>
-            <p>Rule-based screening engine inspecting deed cross-references, transaction hash continuity, and 7/12 land consistency.</p>
+            <p>Rule-based screening engine inspecting deed cross-references and hash continuity.</p>
           </div>
         </div>
         <div class="panel tool-panel">
           <div class="verify-input">
-            <input id="analysisInput" list="propertyOptions" autocomplete="off" placeholder="Type or choose a property number (e.g. P001)" />
-            <button class="primary-btn" id="analysisBtn" type="button">Run Audit Engine</button>
+            <input id="analysisInput" list="propertyOptions" autocomplete="off" placeholder="Type property number (e.g. P001)" />
+            <button class="primary-btn" id="analysisBtn" type="button">Run Audit</button>
           </div>
           <div id="analysisResult" class="analysis-result hidden" aria-live="polite"></div>
         </div>
@@ -597,13 +485,12 @@
       <section class="view" id="blockchainView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">APPEND-ONLY TRUST LAYER</div>
             <h2>Blockchain Ledger Explorer</h2>
-            <p>Inspect the append-only SHA-256 transaction chain with sequential cryptographic hash linkage and payload digital proofs.</p>
+            <p>Inspect the append-only SHA-256 transaction chain with sequential cryptographic hash linkage.</p>
           </div>
           <div class="toolbar-controls">
             <button class="primary-btn" id="scanChainBtn" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
               <span>Scan & Verify Full Ledger</span>
             </button>
           </div>
@@ -611,19 +498,19 @@
 
         <div class="blockchain-summary-bar">
           <div class="summary-pill">
-            <small>Total Blocks / Transactions</small>
+            <small>Total Blocks</small>
             <strong id="chainTotalBlocks">—</strong>
           </div>
           <div class="summary-pill">
-            <small>Ledger Integrity Status</small>
+            <small>Ledger Integrity</small>
             <strong id="chainStatusBadge" class="verified-text">Checking…</strong>
           </div>
           <div class="summary-pill">
-            <small>Hashing Algorithm</small>
+            <small>Algorithm</small>
             <strong>SHA-256 Canonical JSON</strong>
           </div>
           <div class="summary-pill">
-            <small>Genesis Anchor Hash</small>
+            <small>Genesis Hash</small>
             <code>0000000000000000…</code>
           </div>
         </div>
@@ -647,7 +534,7 @@
               <div class="section-kicker">SEQUENTIAL BLOCK STREAM</div>
               <h3>Transaction Blocks (Height 1 to Latest)</h3>
             </div>
-            <div class="mini-copy">Scroll horizontally or click any block to inspect cryptographic payload</div>
+            <div class="mini-copy">Click any block to inspect cryptographic payload</div>
           </div>
           <div class="block-chain-ribbon" id="blockChainRibbon">
             <div class="skeleton skeleton-card" style="width: 280px; flex-shrink: 0;"></div>
@@ -674,7 +561,6 @@
       <section class="view" id="securityView">
         <div class="view-toolbar">
           <div>
-            <div class="section-kicker">CRYPTOGRAPHY & AUDIT LAB</div>
             <h2>Security & Integrity Demonstration</h2>
             <p>Explore how cryptographic hashing and tamper-evident chaining secure land records against unauthorized modification.</p>
           </div>
@@ -690,7 +576,7 @@
           </div>
           <div style="padding: 20px;">
             <p class="mini-copy" style="font-size: 13px; line-height: 1.6; max-width: 800px;">
-              In a cryptographic hash function, even a 1-bit or 1-character change in the input produces an unpredictable, drastic change in the resulting hash (the <strong>Avalanche Effect</strong>). Try editing either side below to see how LandChain’s ledger detects unauthorized changes:
+              In a cryptographic hash function, even a 1-bit or 1-character change in the input produces an unpredictable, drastic change in the resulting hash (the <strong>Avalanche Effect</strong>):
             </p>
             <div class="avalanche-container">
               <div class="avalanche-box">
@@ -739,6 +625,16 @@
             </div>
           </div>
         </div>
+
+        <!-- Preserved Demo Guide Section (in Security Lab where it belongs) -->
+        <section class="demo-guide panel hidden" id="demoGuideSection" style="margin-top: 20px;">
+          <input id="demoPropertyInput" type="hidden" />
+          <button id="demoStatusBtn" type="button" style="display:none"></button>
+          <button id="demoTamperBtn" type="button" style="display:none"></button>
+          <button id="demoResetBtn" type="button" style="display:none"></button>
+          <button id="demoAnalyzeBtn" type="button" style="display:none"></button>
+          <div id="demoMessage" style="display:none"></div>
+        </section>
       </section>
 
       <!-- VIEW: Account Requests (Admin Only) -->
@@ -746,9 +642,8 @@
         <div class="panel transfer-workflow">
           <div class="workflow-heading">
             <div>
-              <div class="section-kicker">GOVERNANCE & PERMISSIONS</div>
-              <h3>Registry User Access Requests</h3>
-              <p>Review new user registrations and role authorization (Admin, Registrar, Approver). Approve or reject with recorded rationale.</p>
+              <h2>User Access Requests</h2>
+              <p>Review new user registrations and role authorization (Admin, Registrar, Approver).</p>
             </div>
             <button class="outline-btn" id="refreshAccountRequests" type="button">Refresh</button>
           </div>
@@ -758,8 +653,8 @@
 
       <footer class="footer">
         <div class="footer-content">
-          <span>🏛️ Government of Maharashtra · LandChain Sovereign Cadastre Registry</span>
-          <span>SHA-256 Append-Only Cryptographic Ledger · Local Academic DBMS Prototype</span>
+          <span>LandChain Sovereign Cadastre Registry · Pune Division</span>
+          <span>SHA-256 Append-Only Cryptographic Ledger · Local DBMS Prototype</span>
         </div>
       </footer>
     </main>
@@ -775,10 +670,10 @@
       <h2 id="transferConfirmTitle">Confirm Transfer Request Submission</h2>
       <p class="workflow-modal-intro">This queues the mutation for independent approver sign-off. Title ownership remains unchanged until approved.</p>
       <div class="workflow-summary" id="transferConfirmSummary"></div>
-      <label class="workflow-attestation"><input id="transferConfirmAcknowledgement" type="checkbox" /><span>I have reviewed the property, proposed owner, legal reason, and supporting reference. I acknowledge that ownership remains unchanged until a separate Approver accepts this request.</span></label>
+      <label class="workflow-attestation"><input id="transferConfirmAcknowledgement" type="checkbox" /><span>I confirm all parcel details and legal instruments have been validated. Ownership remains unchanged until an independent Approver accepts this request.</span></label>
       <div class="workflow-modal-actions">
         <button class="outline-btn" data-close-workflow="transfer" type="button">Go back</button>
-        <button class="primary-btn" id="confirmTransferRequest" type="button" disabled>Submit for Independent Review</button>
+        <button class="primary-btn" id="confirmTransferRequest" type="button" disabled>Submit for Review</button>
       </div>
     </section>
   </div>
@@ -788,11 +683,11 @@
     <section class="workflow-modal" role="dialog" aria-modal="true" aria-labelledby="decisionTitle">
       <button class="modal-close" data-close-workflow="decision" type="button" aria-label="Close">×</button>
       <div class="section-kicker">INDEPENDENT APPROVAL</div>
-      <h2 id="decisionTitle">Review Ownership Transfer Request</h2>
+      <h2 id="decisionTitle">Review Transfer Request</h2>
       <p class="workflow-modal-intro" id="decisionSummary"></p>
       <label class="decision-note-label" for="decisionNote">Reviewer Findings & Audit Note</label>
       <textarea id="decisionNote" minlength="10" maxlength="500" placeholder="Record what documents and records you verified prior to executing this decision."></textarea>
-      <label class="workflow-attestation"><input id="decisionAcknowledgement" type="checkbox" /><span>I confirm I have independently scrutinized the deed reference and parcel status. I am not the requester of this mutation.</span></label>
+      <label class="workflow-attestation"><input id="decisionAcknowledgement" type="checkbox" /><span>I confirm I have independently scrutinized the deed reference. I am not the requester of this mutation.</span></label>
       <div class="workflow-modal-actions">
         <button class="outline-btn" data-close-workflow="decision" type="button">Cancel</button>
         <button class="primary-btn" id="confirmDecision" type="button" disabled>Execute Decision</button>
@@ -818,19 +713,17 @@
           <button class="outline-btn" id="closeCertBtn" type="button">Close</button>
         </div>
       </div>
-      <div id="certificateContent">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="certificateContent"></div>
     </div>
   </div>
 
   <!-- Demo Persona Switcher Modal -->
   <div class="modal-backdrop workflow-modal-backdrop hidden" id="roleSwitcherModal">
-    <div class="modal workflow-modal" style="max-width: 520px;" role="dialog" aria-modal="true" aria-labelledby="rswTitle">
+    <div class="modal workflow-modal" style="max-width: 500px;" role="dialog" aria-modal="true" aria-labelledby="rswTitle">
       <button class="modal-close" id="closeRoleSwitcher" type="button" onclick="document.getElementById('roleSwitcherModal').classList.add('hidden');document.body.classList.remove('modal-open');" aria-label="Close">×</button>
       <div class="section-kicker">DEMO PRESENTATION HELPER</div>
       <h2 id="rswTitle">Switch User Persona</h2>
-      <p class="workflow-modal-intro">Instantly change your active role session to test and demonstrate the two-person review rule:</p>
+      <p class="workflow-modal-intro">Change active role session to test the two-person review rule:</p>
       <div class="rsw-grid modal-body">
         <button type="button" class="rsw-card-btn rsw-admin" data-switch-user="admin" data-switch-pass="AdminPass1234!">
           <div class="rsw-card-header">
@@ -862,6 +755,6 @@
 
   <div class="toast hidden" id="toast"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="{{ url_for('static', filename='app.js') }}?v=3"></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=5"></script>
 </body>
 </html>

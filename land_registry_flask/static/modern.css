@@ -2204,86 +2204,35 @@ textarea::placeholder {
   font-size: 12px;
 }
 
-/* --- Sovereign Cadastre Hero Banner --- */
-.cadastre-hero-banner {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 20px;
-  align-items: center;
-  padding: 24px 28px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(16, 185, 129, 0.05) 50%, var(--bg-secondary) 100%);
-  border: 1px solid var(--border-color);
-  margin-bottom: 20px;
-  box-shadow: var(--shadow-sm);
+/* ==========================================================================
+   Streamlined Executive Dashboard (Overview)
+   Zero Clutter · Clear Visual Hierarchy · Sovereign Authority
+   ========================================================================== */
+
+/* Welcome & Cadastre Identity Line */
+.welcome-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 6px 0 18px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 22px;
 }
-.cadastre-identity .seal-pill {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand-amber);
-  padding: 3px 10px;
-  border-radius: 20px;
-  background: var(--brand-amber-soft);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  margin-bottom: 10px;
-}
-.cadastre-identity h2 {
-  font-family: 'Space Grotesk', sans-serif;
+.welcome-header h2 {
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  margin: 0 0 8px;
+  margin: 0 0 4px;
 }
-.cadastre-identity p {
+.welcome-subtitle {
   font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  margin: 0;
-  max-width: 500px;
-}
-
-.cadastre-quick-nav {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-.action-card-btn {
-  display: flex;
-  flex-direction: column;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: all 0.18s ease;
-  text-align: left;
-}
-.action-card-btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--brand-blue);
-  box-shadow: var(--shadow-md);
-  background: var(--bg-tertiary);
-}
-.action-card-btn .ac-icon {
-  font-size: 18px;
-  margin-bottom: 4px;
-}
-.action-card-btn .ac-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.action-card-btn .ac-sub {
-  font-size: 11px;
   color: var(--text-muted);
+  margin: 0;
 }
 
-/* --- Role-Aware Priority Action Deck --- */
+/* Priority Action Alert (Contextual, visible only when pending items require review) */
 .priority-action-deck {
   display: flex;
   align-items: center;
@@ -2292,12 +2241,8 @@ textarea::placeholder {
   border-radius: 12px;
   background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, var(--bg-secondary) 100%);
   border: 1px solid rgba(245, 158, 11, 0.35);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
   transition: all 0.2s ease;
-}
-.priority-action-deck.highlight-green {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, var(--bg-secondary) 100%);
-  border-color: rgba(16, 185, 129, 0.35);
 }
 .deck-icon {
   width: 36px;
@@ -2311,10 +2256,6 @@ textarea::placeholder {
   font-size: 18px;
   flex-shrink: 0;
 }
-.priority-action-deck.highlight-green .deck-icon {
-  background: var(--brand-emerald-soft);
-  color: var(--brand-emerald);
-}
 .deck-content {
   flex: 1;
 }
@@ -2324,9 +2265,6 @@ textarea::placeholder {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--brand-amber);
-}
-.priority-action-deck.highlight-green .deck-tag {
-  color: var(--brand-emerald);
 }
 .deck-content h4 {
   font-size: 14px;
@@ -2344,122 +2282,211 @@ textarea::placeholder {
   gap: 8px;
 }
 
-/* --- Showcase Demonstration Launchpad --- */
-.launchpad-panel {
+/* 4-Card Executive Metric Grid */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
   margin-bottom: 22px;
 }
-.launchpad-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  padding: 16px 20px 20px;
-}
-.launch-card {
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--bg-tertiary);
+.stat-card {
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  transition: all 0.15s ease;
-}
-.launch-card:hover {
-  border-color: var(--brand-blue);
-  transform: translateY(-2px);
+  border-radius: 14px;
+  padding: 18px 22px;
   box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
-.launch-card.highlight-tamper {
-  border-color: rgba(244, 63, 94, 0.3);
-  background: linear-gradient(180deg, rgba(244, 63, 94, 0.05) 0%, var(--bg-tertiary) 100%);
+.stat-card:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+  transform: translateY(-1px);
 }
-.launch-card.highlight-tamper:hover {
-  border-color: var(--brand-rose);
+.stat-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
 }
-.lc-badge {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--brand-blue);
-  margin-bottom: 6px;
-}
-.lc-badge.red {
-  color: var(--brand-rose);
-}
-.launch-card h4 {
-  font-size: 13.5px;
+.stat-card strong {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
   font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 4px;
+  line-height: 1.1;
+  margin-bottom: 4px;
 }
-.launch-card p {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin: 0 0 12px;
-}
-.lc-actions {
-  margin-top: auto;
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.btn-xs,
-.outline-btn.xs,
-.primary-btn.xs,
-.ghost-btn.xs {
-  padding: 4px 8px !important;
-  font-size: 10.5px !important;
-  border-radius: 5px !important;
+.stat-card small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-secondary);
 }
 
-/* --- 3-Step Transfer Process Stepper --- */
-.transfer-stepper-panel {
+/* Balanced 2-Column Workstation */
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Spotlight Property Record */
+.spotlight-panel {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+.spotlight-body {
+  padding: 0 20px 20px;
+}
+.spotlight-owner-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px 20px;
+  gap: 14px;
+  padding: 14px 16px;
   border-radius: 12px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  margin-bottom: 18px;
-}
-.step-node {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text-muted);
-}
-.step-node.active {
-  color: var(--text-primary);
-}
-.step-num {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
+  margin-bottom: 16px;
+}
+.owner-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--brand-emerald-soft);
+  color: var(--brand-emerald);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
+  flex-shrink: 0;
 }
-.step-node.active .step-num {
-  background: var(--brand-blue);
-  color: #ffffff;
-  border-color: var(--brand-blue);
+.owner-meta {
+  flex: 1;
+  min-width: 0;
 }
-.step-node strong {
+.owner-meta .muted-text {
   display: block;
-  font-size: 12.5px;
-}
-.step-node small {
-  font-size: 10.5px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
-.step-arrow {
+.owner-meta strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 2px 0 1px;
+}
+.owner-meta small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compact-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.compact-details div {
+  background: var(--card-bg);
+  padding: 11px 14px;
+}
+.compact-details span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--text-muted);
-  font-size: 16px;
+  margin-bottom: 2px;
+}
+.compact-details strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.spotlight-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.qr-thumbnail {
+  width: 76px;
+  height: 76px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  padding: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+.qr-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.spotlight-actions {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.spotlight-actions .full {
+  width: 100%;
+  text-align: center;
+}
+
+/* Activity Panel Footer */
+.latest-block-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+.latest-block-footer .mini-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.latest-block-footer code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--brand-emerald);
+  background: var(--card-bg);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
 }
 
 /* --- Demo Persona Switcher Modal --- */
@@ -2525,8 +2552,11 @@ textarea::placeholder {
 
 /* --- Responsive Adjustments --- */
 @media (max-width: 900px) {
-  .cadastre-hero-banner {
+  .dashboard-columns {
     grid-template-columns: 1fr;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
   .omnibox-container {
     max-width: 240px;
@@ -2536,16 +2566,11 @@ textarea::placeholder {
   }
 }
 @media (max-width: 768px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
   .omnibox-container {
-    max-width: 200px;
+    max-width: 180px;
     margin: 0 4px;
-  }
-  .transfer-stepper-panel {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .step-arrow {
-    display: none;
   }
 }

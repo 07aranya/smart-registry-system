@@ -162,13 +162,19 @@ async function loadHealthAndDashboard() {
     $('#featuredTitle').textContent = `${featured.property_number} · ${featured.property_type}`;
     $('#featuredStatus').textContent = featured.property_status;
     $('#featuredOwner').textContent = featured.current_owner;
+    if ($('#featuredAvatar') && featured.current_owner) {
+      const initials = featured.current_owner.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+      $('#featuredAvatar').textContent = initials || 'LC';
+    }
     $('#featuredPlace').textContent = `${featured.village || featured.location}, ${featured.city} · ${featured.area} sq.ft`;
     $('#featuredNumber').textContent = featured.property_number;
     $('#featuredDate').textContent = dateText(featured.registration_date);
     $('#featuredDoc').textContent = featured.documents?.[0]?.document_type || 'No document';
     const verification = await api(`/api/verify/${encodeURIComponent(featured.property_number)}`);
     $('#featuredIntegrity').textContent = verification.verified ? '✓ Verified' : 'Review required';
-    $('#verifyQr').src = `/api/properties/${encodeURIComponent(featured.property_number)}/qr.png`;
+    const qrSrc = `/api/properties/${encodeURIComponent(featured.property_number)}/qr.png`;
+    if ($('#verifyQr')) $('#verifyQr').src = qrSrc;
+    if ($('#spotlightQr')) $('#spotlightQr').src = qrSrc;
   } catch (_) { /* The dashboard stays usable if no P001 fixture exists. */ }
 }
 
@@ -1652,36 +1658,19 @@ function updatePriorityActionDeck(pendingCount) {
   if (!deck || !state.auth) return;
 
   const role = state.auth.role;
-  if (role === 'Approver' || role === 'Admin') {
-    if (pendingCount > 0) {
-      deck.className = 'priority-action-deck';
-      deckTag.textContent = 'ACTION REQUIRED · TWO-PERSON REVIEW';
-      deckTitle.textContent = `${pendingCount} Transfer Mutation(s) Awaiting Your Review`;
-      deckDesc.textContent = 'Independent scrutiny is required to finalize land record changes.';
+  if ((role === 'Approver' || role === 'Admin') && pendingCount > 0) {
+    deck.classList.remove('hidden');
+    deck.className = 'priority-action-deck';
+    if (deckTag) deckTag.textContent = 'ACTION REQUIRED · TWO-PERSON REVIEW';
+    if (deckTitle) deckTitle.textContent = `${pendingCount} Transfer Mutation(s) Awaiting Your Review`;
+    if (deckDesc) deckDesc.textContent = 'Independent scrutiny is required to finalize land record changes.';
+    if (deckActionBtn) {
       deckActionBtn.textContent = 'Review Requests →';
       deckActionBtn.onclick = () => showView('transfers');
-    } else {
-      deck.className = 'priority-action-deck highlight-green';
-      deckTag.textContent = 'INTEGRITY STATUS: SYNCHRONIZED';
-      deckTitle.textContent = 'All Transfer Mutations Approved & Anchored';
-      deckDesc.textContent = 'No pending mutation requests require action. Cadastre ledger is up to date.';
-      deckActionBtn.textContent = 'View Mutation Log →';
-      deckActionBtn.onclick = () => showView('transfers');
     }
-  } else if (role === 'Registrar') {
-    deck.className = 'priority-action-deck highlight-green';
-    deckTag.textContent = 'REGISTRAR CADASTRE WORKSPACE';
-    deckTitle.textContent = 'Mutation Filing & Parcel Enrollment';
-    deckDesc.textContent = 'Prepare new ownership transfer requests or register newly surveyed parcel boundaries.';
-    deckActionBtn.textContent = 'Initiate Transfer →';
-    deckActionBtn.onclick = () => showView('transfers');
   } else {
-    deck.className = 'priority-action-deck';
-    deckTag.textContent = 'PUBLIC CADASTRE ACCESS';
-    deckTitle.textContent = 'Search Verified Maharashtra Land Records';
-    deckDesc.textContent = 'Inspect computerized 7/12 extracts and cryptographic blockchain certificates.';
-    deckActionBtn.textContent = 'Explore Parcels →';
-    deckActionBtn.onclick = () => showView('properties');
+    // Keep dashboard clean and uncluttered when no action is required
+    deck.classList.add('hidden');
   }
 }
 
