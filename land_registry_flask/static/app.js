@@ -61,6 +61,8 @@ function shortHash(value) {
 }
 
 function showView(name) {
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  document.querySelector('.main-content')?.scrollTo({ top: 0, behavior: 'instant' });
   $$('.view').forEach((view) => view.classList.toggle('active', view.id === `${name}View`));
   $$('.nav-item[data-view]').forEach((button) => {
     const active = button.dataset.view === name;
