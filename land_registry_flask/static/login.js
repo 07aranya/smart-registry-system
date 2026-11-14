@@ -2,6 +2,16 @@ const form = document.querySelector('#loginForm');
 const button = document.querySelector('#loginButton');
 const errorHost = document.querySelector('#loginError');
 
+// Demo account autofill buttons
+document.querySelectorAll('.demo-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    form.email.value = chip.dataset.user;
+    form.password.value = chip.dataset.pass;
+    errorHost.textContent = '';
+    button.focus();
+  });
+});
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   errorHost.textContent = '';

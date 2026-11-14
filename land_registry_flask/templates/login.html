@@ -20,10 +20,36 @@
     <section class="login-card" aria-labelledby="loginTitle">
       <div class="eyebrow">ACCOUNT ACCESS</div>
       <h2 id="loginTitle">Welcome back</h2>
-      <p class="login-intro">Use the email and password provisioned for your registry user.</p>
+      <p class="login-intro">Sign in with your role username, email, and assigned password.</p>
+
+      <!-- Quick Demo Credentials Box -->
+      <div class="demo-accounts-box">
+        <div class="demo-accounts-header">
+          <span class="demo-accounts-title">Quick Demo Sign-In</span>
+          <span class="demo-accounts-sub">Click to autofill</span>
+        </div>
+        <div class="demo-badges-row">
+          <button type="button" class="demo-chip demo-chip-admin" data-user="admin" data-pass="AdminPass1234!" title="Sign in as Admin (Amit Deshmukh)">
+            <span class="chip-role">Admin</span>
+            <span class="chip-creds">admin</span>
+          </button>
+          <button type="button" class="demo-chip demo-chip-reg" data-user="registrar" data-pass="RegistrarPass1234!" title="Sign in as Registrar (Aranya)">
+            <span class="chip-role">Registrar</span>
+            <span class="chip-creds">registrar</span>
+          </button>
+          <button type="button" class="demo-chip demo-chip-appr" data-user="approver" data-pass="ApproverPass1234!" title="Sign in as Approver (Anushree)">
+            <span class="chip-role">Approver</span>
+            <span class="chip-creds">approver</span>
+          </button>
+        </div>
+        <div class="demo-hint">
+          Pass: <code>AdminPass1234!</code> / <code>RegistrarPass1234!</code> / <code>ApproverPass1234!</code> (or <code>LandChain1234!</code>)
+        </div>
+      </div>
+
       <form id="loginForm" novalidate>
-        <label for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="username" required placeholder="name@example.com" />
+        <label for="email">Email, Role, or Username</label>
+        <input id="email" name="email" type="text" autocomplete="username" required placeholder="admin, registrar, approver, or email" />
         <label for="password">Password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" />
         <button id="loginButton" type="submit">Sign in</button>
