@@ -366,6 +366,18 @@ async function loadTransferRequests() {
   host.innerHTML = '<p class="empty-state">Loading requests…</p>';
   try {
     state.transferRequests = await api('/api/transfer-requests');
+    const pendingCount = (state.transferRequests || []).filter(r => r.request_status === 'Pending').length;
+    const badge = $('#navTransferBadge');
+    if (badge) {
+      badge.textContent = pendingCount;
+      badge.dataset.count = pendingCount;
+      badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+    }
+    const heroPending = $('#heroPendingCount');
+    if (heroPending) {
+      heroPending.textContent = pendingCount > 0 ? `${pendingCount} Pending Review` : 'All Approved';
+    }
+    updatePriorityActionDeck(pendingCount);
     const canReview = ['Approver', 'Admin'].includes(state.auth.role);
     host.innerHTML = state.transferRequests.map((item) => {
       const pending = item.request_status === 'Pending';
@@ -1629,6 +1641,218 @@ $('#logoutButton')?.addEventListener('click', async () => {
   finally { window.location.assign('/login'); }
 });
 
+
+// --- Dynamic Priority Action Deck & Omnibox Search ---
+function updatePriorityActionDeck(pendingCount) {
+  const deck = $('#priorityActionDeck');
+  const deckTag = $('#deckTag');
+  const deckTitle = $('#deckTitle');
+  const deckDesc = $('#deckDesc');
+  const deckActionBtn = $('#deckActionBtn');
+  if (!deck || !state.auth) return;
+
+  const role = state.auth.role;
+  if (role === 'Approver' || role === 'Admin') {
+    if (pendingCount > 0) {
+      deck.className = 'priority-action-deck';
+      deckTag.textContent = 'ACTION REQUIRED · TWO-PERSON REVIEW';
+      deckTitle.textContent = `${pendingCount} Transfer Mutation(s) Awaiting Your Review`;
+      deckDesc.textContent = 'Independent scrutiny is required to finalize land record changes.';
+      deckActionBtn.textContent = 'Review Requests →';
+      deckActionBtn.onclick = () => showView('transfers');
+    } else {
+      deck.className = 'priority-action-deck highlight-green';
+      deckTag.textContent = 'INTEGRITY STATUS: SYNCHRONIZED';
+      deckTitle.textContent = 'All Transfer Mutations Approved & Anchored';
+      deckDesc.textContent = 'No pending mutation requests require action. Cadastre ledger is up to date.';
+      deckActionBtn.textContent = 'View Mutation Log →';
+      deckActionBtn.onclick = () => showView('transfers');
+    }
+  } else if (role === 'Registrar') {
+    deck.className = 'priority-action-deck highlight-green';
+    deckTag.textContent = 'REGISTRAR CADASTRE WORKSPACE';
+    deckTitle.textContent = 'Mutation Filing & Parcel Enrollment';
+    deckDesc.textContent = 'Prepare new ownership transfer requests or register newly surveyed parcel boundaries.';
+    deckActionBtn.textContent = 'Initiate Transfer →';
+    deckActionBtn.onclick = () => showView('transfers');
+  } else {
+    deck.className = 'priority-action-deck';
+    deckTag.textContent = 'PUBLIC CADASTRE ACCESS';
+    deckTitle.textContent = 'Search Verified Maharashtra Land Records';
+    deckDesc.textContent = 'Inspect computerized 7/12 extracts and cryptographic blockchain certificates.';
+    deckActionBtn.textContent = 'Explore Parcels →';
+    deckActionBtn.onclick = () => showView('properties');
+  }
+}
+
+// --- Global Omnibox Search (Ctrl+K) ---
+function initOmnibox() {
+  const input = $('#globalOmnibox');
+  const dropdown = $('#omniboxDropdown');
+  const resultsHost = $('#omniboxResults');
+  if (!input || !dropdown || !resultsHost) return;
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+
+  function renderOmnibox(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      dropdown.classList.add('hidden');
+      return;
+    }
+    const matches = (state.properties || []).filter(p =>
+      p.property_number.toLowerCase().includes(q) ||
+      (p.current_owner && p.current_owner.toLowerCase().includes(q)) ||
+      (p.location && p.location.toLowerCase().includes(q)) ||
+      (p.city && p.city.toLowerCase().includes(q)) ||
+      (p.property_type && p.property_type.toLowerCase().includes(q))
+    ).slice(0, 6);
+
+    if (!matches.length) {
+      resultsHost.innerHTML = `<div class="omnibox-no-results">No parcels matching "<strong>${escapeHtml(query)}</strong>"</div>`;
+    } else {
+      resultsHost.innerHTML = matches.map(p => `
+        <div class="omnibox-item" data-omni-prop="${escapeHtml(p.property_number)}">
+          <div class="omnibox-item-main">
+            <div class="omnibox-item-header">
+              <span class="omnibox-item-id">${escapeHtml(p.property_number)}</span>
+              <span class="omnibox-item-type">${escapeHtml(p.property_type)}</span>
+            </div>
+            <div class="omnibox-item-meta">${escapeHtml(p.current_owner)} · ${escapeHtml(p.location)}, ${escapeHtml(p.city)} (${escapeHtml(p.area)} sq.ft)</div>
+          </div>
+          <div class="omnibox-item-actions">
+            <button type="button" class="omnibox-act-btn" data-omni-act="deed" data-prop="${escapeHtml(p.property_number)}">Deed</button>
+            <button type="button" class="omnibox-act-btn" data-omni-act="extract" data-prop="${escapeHtml(p.property_number)}">7/12</button>
+            <button type="button" class="omnibox-act-btn" data-omni-act="verify" data-prop="${escapeHtml(p.property_number)}">Verify</button>
+            <button type="button" class="omnibox-act-btn" data-omni-act="transfer" data-prop="${escapeHtml(p.property_number)}">Transfer</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    dropdown.classList.remove('hidden');
+  }
+
+  input.addEventListener('input', () => renderOmnibox(input.value));
+  input.addEventListener('focus', () => { if (input.value.trim()) renderOmnibox(input.value); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') dropdown.classList.add('hidden');
+    if (e.key === 'Enter') {
+      const q = input.value.trim();
+      if (!q) return;
+      dropdown.classList.add('hidden');
+      showView('properties');
+      $('#propertySearch').value = q;
+      loadProperties();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.omnibox-container')) dropdown.classList.add('hidden');
+  });
+
+  resultsHost.addEventListener('click', (e) => {
+    const actBtn = e.target.closest('[data-omni-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      dropdown.classList.add('hidden');
+      const prop = actBtn.dataset.prop;
+      const act = actBtn.dataset.omniAct;
+      if (act === 'deed') openDeedCertificate(prop);
+      else if (act === 'extract') {
+        showView('extracts');
+        $('#extractInput').value = prop;
+        compareExtract();
+      } else if (act === 'verify') {
+        showView('verification');
+        verifyProperty(prop);
+      } else if (act === 'transfer') {
+        showView('transfers');
+      }
+      return;
+    }
+    const row = e.target.closest('[data-omni-prop]');
+    if (row) {
+      dropdown.classList.add('hidden');
+      openRecord(row.dataset.omniProp);
+    }
+  });
+}
+
+// --- Showcase Launchpad Click Handlers ---
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.launch-card [data-action]');
+  if (!btn) return;
+  const prop = btn.dataset.prop;
+  const act = btn.dataset.action;
+  if (act === 'cert') openDeedCertificate(prop);
+  else if (act === 'extract') {
+    showView('extracts');
+    $('#extractInput').value = prop;
+    compareExtract();
+  } else if (act === 'verify') {
+    showView('verification');
+    verifyProperty(prop);
+  } else if (act === 'map') {
+    showView('map');
+    locateProperty(prop);
+  } else if (act === 'transfer') {
+    showView('transfers');
+  } else if (act === 'security') {
+    showView('security');
+    $('#securityDemoProperty').value = prop;
+    checkSecurityTamperStatus();
+  }
+});
+
+// --- Demo Persona Switcher Handlers ---
+function initRoleSwitcher() {
+  $('#openRoleSwitchBtn')?.addEventListener('click', () => {
+    $('#roleSwitcherModal')?.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+  });
+  $('#closeRoleSwitcher')?.addEventListener('click', () => {
+    $('#roleSwitcherModal')?.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+  });
+  $('#roleSwitcherModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'roleSwitcherModal') {
+      $('#roleSwitcherModal').classList.add('hidden');
+      document.body.classList.remove('modal-open');
+    }
+  });
+
+  $$('.rsw-card-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const user = btn.dataset.switchUser;
+      const pass = btn.dataset.switchPass;
+      try {
+        btn.disabled = true;
+        const auth = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: user, password: pass })
+        });
+        state.auth = auth;
+        state.csrfToken = auth.csrf_token;
+        configureRoleUI(auth);
+        $('#roleSwitcherModal')?.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        showToast(`Switched persona to ${auth.full_name} (${auth.role})`);
+        await Promise.all([loadHealthAndDashboard(), loadProperties(), loadTransferRequests()]);
+      } catch (err) {
+        showToast(`Could not switch persona: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
 async function start() {
   initTheme();
   const scanned = window.location.pathname.match(/^\/property\/(.+)$/);
@@ -1649,6 +1873,8 @@ async function start() {
   state.auth = user;
   state.csrfToken = user.csrf_token;
   configureRoleUI(user);
+  initOmnibox();
+  initRoleSwitcher();
   await Promise.all([loadHealthAndDashboard(), loadProperties(), loadUsers(), loadTransfers()]);
   refreshDemoStatus();
   if (scanned) {
@@ -1663,3 +1889,31 @@ async function start() {
 }
 
 start();
+
+
+// Global Event Delegation for Persona Switcher
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.rsw-card-btn');
+  if (!btn) return;
+  const user = btn.dataset.switchUser;
+  const pass = btn.dataset.switchPass;
+  if (!user || !pass) return;
+  try {
+    btn.disabled = true;
+    const auth = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: user, password: pass })
+    });
+    state.auth = auth;
+    state.csrfToken = auth.csrf_token;
+    configureRoleUI(auth);
+    $('#roleSwitcherModal')?.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    showToast(`Switched persona to ${auth.full_name} (${auth.role})`);
+    await Promise.all([loadHealthAndDashboard(), loadProperties(), loadTransferRequests()]);
+  } catch (err) {
+    showToast(`Could not switch persona: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+  }
+});
