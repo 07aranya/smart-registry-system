@@ -14,6 +14,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from blockchain import GENESIS_HASH, build_payload, fetch_transaction_payloads, hash_transaction, verify_chain
 from db import get_connection
+from extract_review import review_extract
 from signatures import sign_hash, verify_signature
 
 app = Flask(__name__)
@@ -1589,6 +1590,38 @@ def ai_analysis(identifier):
             cursor.close()
         if conn:
             conn.close()
+
+
+@app.get("/api/properties/<identifier>/summary.pdf")
+def download_parcel_summary(identifier):
+    from parcel_summary import parcel_pdf
+
+    response = property_detail(identifier)
+    if isinstance(response, tuple):
+        return response
+    parcel = response.get_json()
+    url = public_base_url() + url_for("qr_property", identifier=parcel["property_number"])
+    return send_file(parcel_pdf(parcel, url), mimetype="application/pdf", as_attachment=True,
+                     download_name=f"parcel-{parcel['property_id']}.pdf")
+
+
+@app.post("/api/712/<identifier>/review")
+def model_extract_review(identifier):
+    options = request.get_json(silent=True)
+    if not isinstance(options, dict) or not isinstance(options.get("changed_survey", False), bool):
+        return jsonify({"error": "Invalid sample selection."}), 400
+    response = get_712(identifier)
+    if isinstance(response, tuple):
+        return response
+    sample = response.get_json()
+    if not sample["synthetic"]:
+        return jsonify({"error": "Select a synthetic extract for model review."}), 400
+    try:
+        return jsonify(review_extract(sample["extract"], options.get("changed_survey", False)))
+    except OSError:
+        return jsonify({"error": "Local model unavailable. Check Ollama and the configured OLLAMA_MODEL."}), 503
+    except (ValueError, TypeError, KeyError):
+        return jsonify({"error": "The model returned an incomplete review. Try again."}), 502
 
 
 @app.get("/api/properties/<identifier>/qr.png")

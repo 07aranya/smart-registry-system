@@ -69,7 +69,7 @@
         </button>
         
         <!-- Auxiliary Views Accessible via URLs/Buttons -->
-        <button class="nav-item hidden" data-view="extracts" type="button"><span>7/12 Extracts</span></button>
+        <button class="nav-item" data-view="extracts" type="button"><span>7/12 Extracts</span></button>
         <button class="nav-item hidden" data-view="analysis" type="button"><span>AI Audit</span></button>
       </nav>
 
@@ -188,6 +188,8 @@
               <button class="text-btn" data-jump="blockchain" type="button">Block Explorer →</button>
             </div>
             <div class="activity-list" id="activityList"></div>
+            <h3>Transfers per month</h3>
+            <div id="transferMonths" aria-label="Monthly transfer records">Loading transfers…</div>
             <div class="latest-block-footer">
               <span class="mini-tag">Latest Block Hash</span>
               <code id="latestHash">Loading live hash…</code>
@@ -271,6 +273,7 @@
           </div>
         </div>
         <div class="filter-row">
+          <button class="outline-btn" id="exportCsv" type="button">Download CSV</button>
           <button class="filter-chip active" data-filter="all" type="button">All statuses</button>
           <button class="filter-chip" data-filter="Registered" type="button">Registered</button>
           <button class="filter-chip" data-filter="Pending" type="button">Pending</button>
@@ -452,7 +455,7 @@
         <div class="view-toolbar">
           <div>
             <h2>7/12 Computerized Extracts</h2>
-            <p>Authentic Maharashtra Village Form VII-XII Land Record reproduction.</p>
+            <p>Compare a synthetic Maharashtra Village Form VII-XII extract with its registry record.</p>
           </div>
         </div>
         <div class="panel tool-panel">
@@ -460,6 +463,11 @@
             <input id="extractInput" list="propertyOptions" autocomplete="off" placeholder="Type property number (e.g. P001)" />
             <button class="primary-btn" id="extractBtn" type="button">Generate Extract</button>
           </div>
+          <fieldset><legend>Model review of synthetic extract text</legend>
+            <label><input type="checkbox" id="changedSurvey"> Change one survey number in the review copy</label>
+            <button class="outline-btn" type="button" id="reviewExtract">Run model review</button>
+          </fieldset>
+          <div id="modelResult" aria-live="polite"></div>
           <div id="extractResult" class="extract-result hidden" aria-live="polite"></div>
         </div>
       </section>
@@ -755,6 +763,7 @@
 
   <div class="toast hidden" id="toast"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='parcel_tools.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}?v=5"></script>
 </body>
 </html>

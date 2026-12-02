@@ -190,10 +190,11 @@ function renderActivity(items) {
 
 async function loadProperties() {
   const search = $('#propertySearch')?.value.trim() || '';
-  const status = state.filter === 'all' ? '' : state.filter;
-  const params = new URLSearchParams({ search, status });
+  const params = new URLSearchParams({ search, status: state.filter === 'all' ? '' : state.filter });
   try {
-    state.properties = await api(`/api/properties?${params}`);
+    const records = await api(`/api/properties?${params}`);
+    if (search !== ($('#propertySearch')?.value.trim() || '') || params.get('status') !== (state.filter === 'all' ? '' : state.filter)) return;
+    state.properties = records;
     renderProperties();
     fillPropertySelect();
     fillPropertySuggestions();
@@ -244,6 +245,8 @@ function renderProperties() {
   } else {
     list.sort((a, b) => Number(a.property_id || 0) - Number(b.property_id || 0));
   }
+
+  $('#exportCsv').onclick = () => exportParcelCsv(list);
 
   // Toggle Table vs Cards View visibility
   if (state.viewMode === 'table') {
@@ -356,6 +359,7 @@ function fillPropertySelect() {
 async function loadTransfers() {
   try {
     const rows = await api('/api/transfers');
+    renderTransferMonths(rows);
     $('#transferTimeline').innerHTML = rows.map((t) => `<div class="timeline-entry">
       <div class="timeline-date">${dateText(t.transaction_date)}</div><div class="timeline-marker">↔</div>
       <div class="timeline-copy"><strong>${escapeHtml(t.property_number)} · ${escapeHtml(t.previous_owner || '—')} → ${escapeHtml(t.new_owner || '—')}</strong>
@@ -363,7 +367,7 @@ async function loadTransfers() {
       <span class="timeline-hash">${escapeHtml(shortHash(t.current_data_hash))}</span></div>
       <button class="text-btn" data-property="${escapeHtml(t.property_number)}" type="button">Record</button>
     </div>`).join('') || '<p class="empty-state">No ownership transfers recorded.</p>';
-  } catch (error) { showToast(error.message); }
+  } catch (error) { $('#transferMonths').textContent = 'Could not load transfers.'; showToast(error.message); }
 }
 
 async function loadTransferRequests() {
@@ -531,7 +535,7 @@ async function openRecord(identifier) {
   try {
     const p = await api(`/api/properties/${encodeURIComponent(identifier)}`);
     const verification = await api(`/api/verify/${encodeURIComponent(p.property_number)}`);
-    const history = p.history.map((h) => `<div><strong>${escapeHtml(h.previous_owner || 'Initial registration')} → ${escapeHtml(h.new_owner)}</strong><span>${dateText(h.transfer_date)} · TX-${h.transaction_id} · ${escapeHtml(shortHash(h.current_data_hash))}</span></div>`).join('');
+    const history = ownershipTimeline(p);
     const documents = (p.documents || []).map((d) => `<div class="record-card"><span>${escapeHtml(d.document_type)} · ${escapeHtml(d.verification_status)}</span><strong>${escapeHtml(d.document_number)}</strong><small>SHA-256 ${escapeHtml(shortHash(d.document_hash))}</small></div>`).join('') || '<p>No documents stored.</p>';
     const failedTransactionIds = new Set((verification.transaction_chain.failures || []).map((failure) => Number(failure.transaction_id)));
     const firstChainFailure = verification.transaction_chain.failures?.[0];
@@ -550,6 +554,7 @@ async function openRecord(identifier) {
       <div class="record-section"><h4>Documents</h4><div class="record-grid">${documents}</div></div>
       <div class="record-section"><h4>Hash chain · ${verification.transaction_chain.valid ? 'valid' : 'integrity issue detected'}</h4>${firstChainFailure ? `<div class="hash-chain-alert"><strong>First detected issue: TX-${firstChainFailure.transaction_id}</strong><span>${escapeHtml(firstChainFailure.problem)}. Verification covers the entire registry.</span></div>` : ''}<p class="chain-explainer">Each current hash is calculated from the transaction fields and the previous transaction hash. The verifier recomputes the links across the registry.</p>${transactions || '<span>No transactions found.</span>'}</div>
       <div class="record-actions"><img class="record-qr" src="/api/properties/${encodeURIComponent(p.property_number)}/qr.png" alt="QR for ${escapeHtml(p.property_number)}" /><div><button class="outline-btn" data-verify="${escapeHtml(p.property_number)}" type="button">Verify record</button> <a class="text-btn" href="/property/${encodeURIComponent(p.property_number)}" target="_blank">Open QR page</a><p>Scan the QR to open local verification.</p></div></div>`;
+    addParcelDownloads(p);
     $('#recordModal').classList.remove('hidden');
     document.body.classList.add('modal-open');
     $('#modalClose')?.focus();
@@ -1522,7 +1527,7 @@ $('#themeToggle')?.addEventListener('click', toggleTheme);
 $$('[data-filter]').forEach((button) => button.addEventListener('click', () => {
   state.filter = button.dataset.filter;
   $$('[data-filter]').forEach((item) => item.classList.toggle('active', item === button));
-  renderProperties();
+  loadProperties();
 }));
 
 $('#printCertBtn')?.addEventListener('click', () => window.print());
@@ -1586,6 +1591,7 @@ $('#accountRequestQueue')?.addEventListener('click', (event) => {
   const button = event.target.closest('[data-account-decision]');
   if (button) decideAccountRequest(button);
 });
+$('#reviewExtract').addEventListener('click', runExtractReview);
 $('#extractBtn')?.addEventListener('click', compareExtract);
 $('#extractInput')?.addEventListener('keydown', (event) => { if (event.key === 'Enter') compareExtract(); });
 $('#analysisBtn')?.addEventListener('click', analyzeProperty);

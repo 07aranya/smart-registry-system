@@ -143,3 +143,17 @@ Seeded coordinates and 7/12 records are synthetic. Registration and the GIS edit
 ## Project references
 
 See [ER diagram and design notes](docs/ER_DIAGRAM.md), [DBMS demo queries](docs/DEMO_QUERIES.sql), and [presentation and viva notes](docs/PRESENTATION_AND_VIVA.md).
+
+## Parcel exploration and exports
+
+Open a parcel's Details and expand an ownership event for the owners, date and transaction. Download the parcel summary PDF there. Parcels with a saved boundary also offer GeoJSON. The search screen exports the currently displayed rows and sort order as CSV. On the dashboard, expand a monthly transfer bar to see its transactions.
+
+## Synthetic extract model review
+
+Install the Python dependencies with `python -m pip install -r requirements.txt`. For model review, install Ollama on the Flask host and run `ollama pull qwen2.5:3b`. Start Ollama if its local service is stopped. To use another installed model with structured output support, set `OLLAMA_MODEL` in the Flask environment.
+
+Open **7/12 Extracts**, enter a parcel with a seeded synthetic extract, and run the model review. Compare the stored sample with a second run using **Change one survey number**. The second run substitutes the registry survey number plus `-DEMO` in memory. Each row shows the extract text, registry value and model assessment. A reviewer makes the decision. The model reads transcribed fields, including blanks or illegibility markers. Scanned-image OCR is outside this demo.
+
+## Duplicate-parcel experiment
+
+Run `python experiments/duplicate_parcels.py` for a reproducible comparison on labeled synthetic pairs. The rule checks exact normalized village and survey tokens. The nearest-neighbour classifier compares village spelling similarity and survey-token agreement against six training pairs. Six held-out pairs use different villages. The script reports false flags and missed duplicates for both methods. This small fixture demonstrates the method only.

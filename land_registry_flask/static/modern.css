@@ -2574,3 +2574,10 @@ textarea::placeholder {
     margin: 0 4px;
   }
 }
+
+.ownership-event { border-inline-start: 3px solid #478b77; padding: .5rem 1rem; }
+.ownership-event summary, .transfer-month summary { cursor: pointer; padding: .4rem 0; }
+.ownership-event code { overflow-wrap: anywhere; }
+.month-track { display: inline-block; width: 45%; margin-inline: .6rem; vertical-align: middle; }
+.month-track i { display: block; background: #478b77; height: .85rem; border-radius: .2rem; }
+.transfer-month ul { padding-inline-start: 1.4rem; }
