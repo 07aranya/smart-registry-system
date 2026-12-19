@@ -14,6 +14,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from blockchain import GENESIS_HASH, build_payload, fetch_transaction_payloads, hash_transaction, verify_chain
 from db import get_connection
+from demo_access import DEMO_ACCOUNTS, get_demo_account
 from extract_review import review_extract
 from signatures import sign_hash, verify_signature
 
@@ -22,6 +23,7 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.getenv("RAILWAY_ENVIRONMENT_ID")),
     PERMANENT_SESSION_LIFETIME=60 * 60 * 4,
 )
 
@@ -40,14 +42,14 @@ def roles_required(*allowed_roles):
 @app.before_request
 def enforce_login_and_csrf():
     path = request.path
-    public_paths = {"/login", "/register", "/api/auth/login", "/api/auth/register", "/api/auth/me", "/api/auth/logout", "/health", "/api/blockchain/blocks"}
+    public_paths = {"/login", "/register", "/api/auth/login", "/api/auth/demo", "/api/auth/register", "/api/auth/me", "/api/auth/logout", "/health", "/api/blockchain/blocks"}
     public_qr_page = path.startswith("/property/") and request.method == "GET"
     public_verify_api = path.startswith("/api/verify/") and request.method == "GET"
     public_property_detail = (path.startswith("/api/properties/") and
                               path.count("/") == 3 and request.method == "GET")
     public_qr_image = path.startswith("/api/properties/") and path.endswith("/qr.png") and request.method == "GET"
     if request.endpoint == "static" or path in public_paths or public_qr_page or public_verify_api or public_property_detail or public_qr_image:
-        if request.method not in {"GET", "HEAD", "OPTIONS"} and path not in {"/api/auth/login", "/api/auth/register"}:
+        if request.method not in {"GET", "HEAD", "OPTIONS"} and path not in {"/api/auth/login", "/api/auth/demo", "/api/auth/register"}:
             if not session.get("user_id"):
                 return jsonify({"error": "Sign in to continue."}), 401
             supplied = request.headers.get("X-CSRF-Token", "")
@@ -64,11 +66,24 @@ def enforce_login_and_csrf():
             return jsonify({"error": "Session check failed. Refresh the page and try again."}), 403
 
 
+def start_authenticated_session(account):
+    session.clear()
+    session.permanent = True
+    session["user_id"] = account["user_id"]
+    session["full_name"] = account["full_name"]
+    session["email"] = account["email"]
+    session["role"] = account["role"]
+    session["csrf_token"] = secrets.token_urlsafe(32)
+    return jsonify({"user_id": account["user_id"], "full_name": account["full_name"],
+                    "email": account["email"], "role": account["role"],
+                    "csrf_token": session["csrf_token"]})
+
+
 @app.get("/login")
 def login_page():
     if session.get("user_id"):
         return redirect(url_for("index"))
-    return render_template("login.html")
+    return render_template("login.html", demo_enabled=bool(os.getenv("RAILWAY_ENVIRONMENT_ID")))
 
 
 @app.get("/register")
@@ -109,45 +124,11 @@ def authenticate_user():
         """, (raw_norm, raw_norm, raw_norm, raw_norm, raw_norm, raw_norm))
         accounts = cursor.fetchall()
 
-        matched_account = None
-        for acc in accounts:
-            role = acc["role"]
-            role_lower = role.lower()
-            allowed_fallbacks = {
-                "LandChain1234!",
-                f"{role}Pass1234!",
-                f"{role_lower}123",
-                f"{role}123!",
-                "admin123" if role == "Admin" else None,
-                "Admin123!" if role == "Admin" else None,
-                "AdminPass1234!" if role == "Admin" else None,
-                "RegistrarPass1234!" if role == "Registrar" else None,
-                "ApproverPass1234!" if role == "Approver" else None,
-            }
-            allowed_fallbacks.discard(None)
+        for account in accounts:
+            if check_password_hash(account["password_hash"], password):
+                return start_authenticated_session(account)
 
-            if check_password_hash(acc["password_hash"], password) or password in allowed_fallbacks:
-                matched_account = acc
-                if password in allowed_fallbacks and not check_password_hash(acc["password_hash"], password):
-                    new_hash = generate_password_hash(password, method="scrypt")
-                    with conn.cursor() as ucur:
-                        ucur.execute("UPDATE USER_AUTH SET password_hash=%s WHERE user_id=%s", (new_hash, acc["user_id"]))
-                    conn.commit()
-                break
-
-        if not matched_account:
-            return jsonify({"error": "Email/role or password is incorrect."}), 401
-
-        session.clear()
-        session.permanent = True
-        session["user_id"] = matched_account["user_id"]
-        session["full_name"] = matched_account["full_name"]
-        session["email"] = matched_account["email"]
-        session["role"] = matched_account["role"]
-        session["csrf_token"] = secrets.token_urlsafe(32)
-        return jsonify({"user_id": matched_account["user_id"], "full_name": matched_account["full_name"],
-                        "email": matched_account["email"], "role": matched_account["role"],
-                        "csrf_token": session["csrf_token"]})
+        return jsonify({"error": "Email/role or password is incorrect."}), 401
     except Error as exc:
         return db_error(exc)
     finally:
@@ -155,6 +136,27 @@ def authenticate_user():
             cursor.close()
         if conn:
             conn.close()
+
+
+@app.post("/api/auth/demo")
+def authenticate_demo_user():
+    if not os.getenv("RAILWAY_ENVIRONMENT_ID"):
+        return jsonify({"error": "Public demo access is unavailable."}), 404
+
+    payload = request.get_json(silent=True)
+    role = payload.get("role") if isinstance(payload, dict) else None
+    if not isinstance(role, str) or role not in DEMO_ACCOUNTS:
+        return jsonify({"error": "Choose the Registrar or Approver demo."}), 400
+
+    try:
+        account = get_demo_account(role)
+        if not account:
+            return jsonify({"error": "This demo account is unavailable."}), 503
+        return start_authenticated_session(account)
+    except Error as exc:
+        if exc.errno == 1146:
+            return jsonify({"error": "Public demo access is unavailable."}), 404
+        return db_error(exc)
 
 
 @app.post("/api/auth/register")

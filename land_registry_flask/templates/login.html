@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}?v=3" />
 </head>
 <body>
   <main class="login-layout">
@@ -22,31 +22,17 @@
       <h2 id="loginTitle">Welcome back</h2>
       <p class="login-intro">Sign in with your role username, email, and assigned password.</p>
 
-      <!-- Quick Demo Credentials Box -->
-      <div class="demo-accounts-box">
-        <div class="demo-accounts-header">
-          <span class="demo-accounts-title">Quick Demo Sign-In</span>
-          <span class="demo-accounts-sub">Click to autofill</span>
+      {% if demo_enabled %}
+      <section class="public-demo" id="demo-login" aria-labelledby="demoTitle">
+        <h3 id="demoTitle">Try the public demo</h3>
+        <p>Explore fictional registry records. Submit a transfer as a Registrar, then sign in as an Approver to review it. Demo changes are shared with other visitors.</p>
+        <div class="public-demo-actions">
+          <button type="button" data-demo-role="Registrar">Demo Registrar</button>
+          <button type="button" data-demo-role="Approver">Demo Approver</button>
         </div>
-        <div class="demo-badges-row">
-          <button type="button" class="demo-chip demo-chip-admin" data-user="admin" data-pass="AdminPass1234!" title="Sign in as Admin (Amit Deshmukh)">
-            <span class="chip-role">Admin</span>
-            <span class="chip-creds">admin</span>
-          </button>
-          <button type="button" class="demo-chip demo-chip-reg" data-user="registrar" data-pass="RegistrarPass1234!" title="Sign in as Registrar (Aranya)">
-            <span class="chip-role">Registrar</span>
-            <span class="chip-creds">registrar</span>
-          </button>
-          <button type="button" class="demo-chip demo-chip-appr" data-user="approver" data-pass="ApproverPass1234!" title="Sign in as Approver (Anushree)">
-            <span class="chip-role">Approver</span>
-            <span class="chip-creds">approver</span>
-          </button>
-        </div>
-        <div class="demo-hint">
-          Pass: <code>AdminPass1234!</code> / <code>RegistrarPass1234!</code> / <code>ApproverPass1234!</code> (or <code>LandChain1234!</code>)
-        </div>
-      </div>
-
+        <p id="demoLoginError" class="login-error" role="alert" aria-live="polite"></p>
+      </section>
+      {% endif %}
       <form id="loginForm" novalidate>
         <label for="email">Email, Role, or Username</label>
         <input id="email" name="email" type="text" autocomplete="username" required placeholder="admin, registrar, approver, or email" />
@@ -59,6 +45,6 @@
       <p class="login-footnote">Academic prototype · Authentication does not establish legal authority over land.</p>
     </section>
   </main>
-  <script defer src="{{ url_for('static', filename='login.js') }}?v=2"></script>
+  <script defer src="{{ url_for('static', filename='login.js') }}?v=3"></script>
 </body>
 </html>
